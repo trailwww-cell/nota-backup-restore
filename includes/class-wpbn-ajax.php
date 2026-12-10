@@ -302,13 +302,30 @@ class WPBN_Ajax {
         // Encryption
         $data['encryption_enabled'] = isset( $_POST['encryption_enabled'] ) && $_POST['encryption_enabled'] === '1' ? '1' : '0';
         if ( isset( $_POST['encryption_password'] ) && $_POST['encryption_password'] !== '' ) {
-            $plain = sanitize_text_field( wp_unslash( $_POST['encryption_password'] ) );
-            if ( extension_loaded( 'openssl' ) ) {
-                $key = substr( hash( 'sha256', AUTH_KEY . SECURE_AUTH_KEY, true ), 0, 32 );
-                $iv  = random_bytes( 16 );
-                $enc = openssl_encrypt( $plain, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
-                $data['encryption_password'] = base64_encode( $iv . $enc );
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated below: rejected unless identical to its sanitize_text_field() form
+            $raw   = (string) wp_unslash( $_POST['encryption_password'] );
+            $plain = sanitize_text_field( $raw );
+            if ( ! extension_loaded( 'openssl' ) ) {
+                wp_send_json_error( array( 'message' => __( 'Encryption requires the OpenSSL PHP extension, which is not available on this server.', 'nota-backup-restore' ) ) );
             }
+            // The installer uses the password exactly as typed, so a value that
+            // sanitizing would alter could never decrypt the backup later.
+            if ( $plain !== $raw ) {
+                wp_send_json_error( array( 'message' => __( 'The encryption password cannot contain HTML tags, line breaks, tabs or leading/trailing spaces.', 'nota-backup-restore' ) ) );
+            }
+            if ( mb_strlen( $plain ) < WPBN_Settings::MIN_ENCRYPTION_PASSWORD_LENGTH ) {
+                wp_send_json_error( array( 'message' => sprintf(
+                    /* translators: %d: minimum number of characters */
+                    __( 'The encryption password must be at least %d characters long.', 'nota-backup-restore' ),
+                    WPBN_Settings::MIN_ENCRYPTION_PASSWORD_LENGTH
+                ) ) );
+            }
+            $key = substr( hash( 'sha256', AUTH_KEY . SECURE_AUTH_KEY, true ), 0, 32 );
+            $iv  = random_bytes( 16 );
+            $enc = openssl_encrypt( $plain, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
+            $data['encryption_password'] = base64_encode( $iv . $enc );
+        } elseif ( $data['encryption_enabled'] === '1' && ! WPBN_Settings::get( 'encryption_password' ) ) {
+            wp_send_json_error( array( 'message' => __( 'Enter an encryption password to enable encryption.', 'nota-backup-restore' ) ) );
         }
 
         if ( isset( $data['chunk_size_mb'] ) ) {

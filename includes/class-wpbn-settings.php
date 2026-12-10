@@ -5,6 +5,9 @@ class WPBN_Settings {
 
     private static $option_key = 'wpbn_settings';
 
+    /** Minimum length enforced when a new encryption password is saved. */
+    const MIN_ENCRYPTION_PASSWORD_LENGTH = 12;
+
     // ── Default values ─────────────────────────────────────────────────────────
 
     private static function defaults(): array {

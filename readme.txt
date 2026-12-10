@@ -2,19 +2,27 @@
 Contributors: wpnota
 Tags: backup, database backup, restore, migration, clone
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.3
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Backup, restore & migrate WordPress in one click. Full site backup (files + database), AES-256 encryption, WP-CLI — never times out on shared hosting.
+Free WordPress backup & migration plugin: full-site backup, AES-256 encryption, WP-CLI and a standalone installer. Built for shared hosting.
 
 == Description ==
 
-**Nota Backup & Restore** lets you back up, restore and migrate your WordPress site with one click — all files + database in a single ZIP. Designed for reliability on shared hosting: chunked processing ensures backups never fail due to PHP timeouts or memory limits.
+**Nota Backup & Restore** backs up your whole WordPress site — files and database — into a single ZIP with one click. It is built for the hosting most sites actually run on: shared hosting with tight PHP time and memory limits. Backups are processed in small chunks, so every request stays within those limits and large sites do not fail halfway through.
 
-Nota Backup & Restore works as a complete site duplicator — clone your WordPress site to a staging environment, migrate to a new host, or restore from any backup with one click.
+The same ZIP also moves your site. Use the free standalone installer to migrate to a new host or domain, clone a site to a subdirectory or a staging copy, or move a local build to production. No size limits, no premium unlock for migration.
+
+= Why Nota Backup & Restore? =
+
+* **Reliable on shared hosting** — chunked processing with configurable files-per-chunk and MB-per-chunk settings
+* **Free migration and cloning** — the standalone installer runs without WordPress and replaces URLs and paths, including inside serialized data
+* **Secure by default** — AES-256 encryption for the database and wp-config.php, unguessable backup file names, and downloads that always go through authenticated admin requests
+* **Scriptable** — full WP-CLI support (`wp nota`) with proper exit codes for servers, cron jobs and CI/CD
+* **Private** — no account, no sign-up and no external API calls in the free version
 
 https://youtu.be/nnVlipQA4Go
 
@@ -28,7 +36,7 @@ Want to test the plugin before installing? [Launch a free demo site](https://tas
 * **Selective backup** — database only or files only
 * **Chunked ZIP creation** — never times out, even on large sites
 * **Configurable chunk settings** — files per chunk and MB per chunk
-* **AES-256 encryption** for database backups
+* **AES-256 encryption** for the database and wp-config.php
 * **Custom exclusion rules** — skip any folder or file path
 * **Backup history** with status, size, duration and error details
 * **Estimated backup size** before you start
@@ -48,6 +56,22 @@ The following features require the [Pro version](https://www.wp-nota.com/pricing
 * **Emergency Recovery** — standalone restore page that works even when WordPress is broken
 * **Email notifications** — success and failure alerts
 * **Staging environment** — create a staging site, test changes, push to live
+
+Want to see Pro in action first? Every plan starts with a **14-day free trial, no credit card required** — [see plans and start a trial](https://www.wp-nota.com/pricing/).
+
+= Free or Pro: which one do you need? =
+
+* **Free** is for you if you take backups when you decide to, and want to migrate or clone sites at no cost.
+* **Pro** is for you if you want backups to run on their own, be copied off your server automatically, and be restorable from the admin panel — or from a standalone page when WordPress itself is down.
+
+= Common Ways to Use It =
+
+* **Before an update** — take a quick backup before updating WordPress core, plugins or themes
+* **Moving to a new host** — back up on the old server, run the installer on the new one
+* **Changing domains** — URLs and file paths are replaced automatically
+* **Local to live** — build on your computer, then move the whole site to production
+* **Staging copies and clones** — duplicate a site into a subdirectory, subdomain or another server for testing
+* **Database-only snapshots** — back up just the database, or just selected tables with WP-CLI, before risky changes
 
 = How It Works =
 
@@ -129,7 +153,7 @@ Automatic scheduled backups require the Pro version. The free version supports o
 The plugin detects and cleans up incomplete backups automatically. Error details are logged to backup history.
 
 = Is AES-256 encryption secure? =
-Yes. The database is encrypted with AES-256-CBC. The encryption key is derived from your password using SHA-256.
+Yes. The database and wp-config.php are encrypted with AES-256-CBC. The encryption key is derived from your password using SHA-256.
 
 = Can I restore to a different domain? =
 Yes. The standalone installer handles full migrations. It replaces all URLs and paths — including inside serialized PHP data — so WordPress loads correctly on the new domain.
@@ -142,6 +166,24 @@ Download the backup ZIP and the Installer PHP file from the backup list. Upload 
 
 = How do I backup WordPress for free? =
 Install Nota Backup & Restore, go to Nota Backup in the WordPress admin sidebar, and click Start Backup. No account or configuration required. Full site backups (files + database) are completely free.
+
+= Should I back up before updating WordPress, plugins or themes? =
+Yes. Updates are one of the most common reasons a site breaks. Click **Start Backup** before you update: a database-only backup is quick, and a full backup also protects your files. If something goes wrong you have a copy to restore from.
+
+= Can I restore a backup on the free version? =
+Yes, using the standalone installer: download the backup ZIP and the installer file, upload both to the destination, and run the installer. It extracts the files and imports the database. One-click restore inside the WordPress admin, and Emergency Recovery for a site that no longer loads, are Pro features.
+
+= Where are my backups stored, and can I send them off-site? =
+Backups are stored in a protected folder on your server, and you can download any ZIP from the backup list. A backup that only lives on the server it protects is lost if that server fails, so keep a copy elsewhere. Automatic upload to Google Drive, Amazon S3, Wasabi, Dropbox, Microsoft OneDrive and FTP/SFTP is available in the [Pro version](https://www.wp-nota.com/pricing/).
+
+= Are my backup files protected from direct download? =
+Backup file names include a random suffix, the backup folder denies direct HTTP access, and downloads always go through authenticated admin requests.
+
+= Is there a free trial of Pro? =
+Yes. Every Pro plan starts with a 14-day free trial, no credit card required. You can start one from the [pricing page](https://www.wp-nota.com/pricing/).
+
+= Can I try the plugin without installing it? =
+Yes. [Launch a free demo site](https://tastewp.com/new/?pre-installed-plugin-slug=nota-backup-restore&ni=true) with the plugin pre-installed — create a real backup, browse the history and download the ZIP. No signup required.
 
 = Does this plugin support SQLite backups? =
 The plugin detects whether your server has PDO_SQLite available and shows the result in the Site Information panel on the backup page. SQLite backup format — which produces faster, smaller archives and supports incremental updates (only changed files are rewritten) — is available in the [Pro version](https://www.wp-nota.com/pricing/). The free version uses standard ZIP format.
@@ -161,12 +203,27 @@ Note: The Pro version (distributed separately, not hosted on WordPress.org) conn
 
 == Screenshots ==
 
-1. Main backup page — select backup type, see estimated size, and start a backup with one click.
-2. Backup history — list of all backups with status, size, creation time, and download/actions buttons.
-3. General Settings — configure chunk size, files per chunk, and AES-256 database encryption.
-4. Exclusions — exclude cache directories, server config files, or any custom folder from backups.
+1. Database-only backup — choose exactly which tables go into the backup, see the estimated size and start with one click.
+2. Files-only backup — pick the folders and files to include.
+3. Backup list — status, size and creation time for every backup, with download and other actions.
+4. Backup history and statistics — totals, a list view and a calendar view.
+5. General settings — tune ZIP chunk size and files per chunk for shared hosting, and turn on AES-256 encryption.
+6. Exclusions — skip cache folders, server config files or any custom path.
 
 == Changelog ==
+
+= 2.4.0 =
+* Security: Stronger backup encryption — the password is now turned into a key with PBKDF2-SHA256 (600,000 rounds) and a random salt per file, so a leaked backup is far harder to brute-force. Encrypted files also carry an integrity check (HMAC): a wrong password or a damaged/modified file is reported clearly instead of restoring corrupted data. Backups made with earlier versions still restore normally.
+* Security: If encryption is on but the saved password cannot be read (for example after the site's security keys changed), the backup now stops with an error instead of silently running unencrypted — or, in rare cases, being encrypted with an unreadable password nobody knows.
+* Security: New encryption passwords must be at least 12 characters; passwords that would be altered when saved (HTML tags, line breaks, tabs, leading/trailing spaces) are rejected. Passwords already saved keep working.
+* Improvement: The encrypted database is encrypted and decrypted as a stream, so large databases no longer have to fit in memory.
+* Improvement: The plugin's screens have a new, cleaner design — Backups, History, Logs, Settings and the installer — with the same features as before.
+* Improvement: The interface is now fully translated into Turkish, German, Spanish and French.
+* Fix: Admin notices from other plugins that use WordPress's older "updated fade" style were invisible on this plugin's pages but still left an empty gap; they now show normally, above the plugin's header.
+* Fix: On Windows hosts, files were stored in the ZIP with "\" paths — wp-config.php was not encrypted and folder exclusions (including the backup folder itself) did not match. Backups made this way by earlier versions now restore correctly with the installer.
+* Fix: Folders linked into the site (symlinks/junctions) were stored with their absolute server path and ignored exclusions — files are now stored under their path inside the site. Old archives containing such entries no longer stop the installer.
+* Fix: Files-only backups now record that wp-config.php is encrypted, and the installer has a finish screen for files-only backups: it restores the encrypted wp-config.php with your password (keeping an existing one unless you choose to replace it) and deletes the installer files — previously the installer and the archive stayed on the server.
+* Fix: The installer now reports a wp-config.php decryption error instead of continuing silently.
 
 = 2.3.3 =
 * New: Dismissible Black Friday / Cyber Monday 2026 admin notice (teaser 24–26 Nov, live offer 27 Nov – 1 Dec) shown only to administrators on the Dashboard, Plugins page and the plugin's own pages — no network requests, permanently dismissible with one click

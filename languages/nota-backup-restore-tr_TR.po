@@ -1,748 +1,1275 @@
-# Turkish translation for Nota Backup & Restore
-# Copyright (C) 2026 wp-nota.com
-# This file is distributed under the GPL-2.0+ license.
 msgid ""
 msgstr ""
 "Project-Id-Version: Nota Backup & Restore 2.0.8\n"
 "Report-Msgid-Bugs-To: https://www.wp-nota.com\n"
-"POT-Creation-Date: 2026-04-30T00:00:00+00:00\n"
-"PO-Revision-Date: 2026-04-30T00:00:00+00:00\n"
 "Last-Translator: wp-nota.com <info@wp-nota.com>\n"
 "Language-Team: Turkish\n"
-"Language: tr_TR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-04-30T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-04-30T00:00:00+00:00\n"
+"Language: tr_TR\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: nota-backup-restore\n"
 
+#. Plugin Name of the plugin
+#: nota-backup-restore.php
+#: admin/class-wpbn-admin.php:175
+#: admin/class-wpbn-ui.php:110
+#: admin/class-wpbn-ui.php:122
 msgid "Nota Backup & Restore"
 msgstr "Nota Backup & Restore"
 
+#: admin/class-wpbn-admin.php:176
 msgid "Nota Backup"
 msgstr "Nota Backup"
 
-msgid "Full site backup plugin"
-msgstr "Tam site yedekleme eklentisi"
-
+#: admin/views/main.php:43
 msgid "Free"
 msgstr "Ücretsiz"
 
+#: admin/views/main.php:44
 msgid "Cloud storage, restore wizard, scheduled backups & more require the premium version."
 msgstr "Bulut depolama, geri yükleme sihirbazı, zamanlanmış yedekler ve daha fazlası premium sürümü gerektirir."
 
+#: admin/class-wpbn-admin.php:460
+#: admin/views/main.php:46
 msgid "Upgrade to Pro"
 msgstr "Pro'ya Yükselt"
 
+#: admin/views/main.php:123
+#: admin/views/main.php:164
 msgid "Get Pro"
 msgstr "Pro'ya Geç"
 
+#: admin/views/main.php:53
 msgid "Create New Backup"
 msgstr "Yeni Yedek Oluştur"
 
+#: admin/views/main.php:132
 msgid "Estimated size:"
 msgstr "Tahmini boyut:"
 
+#: admin/views/main.php:135
+#: admin/views/main.php:212
 msgid "Refresh"
 msgstr "Yenile"
 
+#: admin/views/main.php:121
+#: admin/views/settings.php:33
 msgid "Cloud Storage"
 msgstr "Bulut Depolama"
 
+#: admin/views/main.php:121
 msgid "Upload backups to Google Drive, S3, Wasabi, Dropbox, OneDrive or FTP."
 msgstr "Yedekleri Google Drive, S3, Wasabi, Dropbox, OneDrive veya FTP'ye yükleyin."
 
+#: admin/views/main.php:65
 msgid "Backup Type"
 msgstr "Yedek Türü"
 
+#: admin/class-wpbn-ui.php:152
+#: admin/views/history.php:176
+#: admin/views/main.php:69
 msgid "Full"
 msgstr "Tam"
 
+#: admin/views/main.php:69
 msgid "Files + Database"
 msgstr "Dosyalar + Veritabanı"
 
+#: admin/views/main.php:73
 msgid "Database Only"
 msgstr "Yalnızca Veritabanı"
 
+#: admin/views/main.php:73
 msgid "SQL tables only"
 msgstr "Yalnızca SQL tabloları"
 
+#: admin/class-wpbn-ui.php:154
+#: admin/views/main.php:77
 msgid "Files Only"
 msgstr "Yalnızca Dosyalar"
 
+#: admin/views/main.php:77
 msgid "No database"
 msgstr "Veritabanı yok"
 
+#: admin/views/main.php:108
 msgid "Exclusion rules"
 msgstr "Dışlama kuralları"
 
+#. translators: %d: number of excluded paths
+#: admin/views/main.php:110
+#, php-format
 msgid "will be applied (%d path excluded)."
 msgid_plural "will be applied (%d paths excluded)."
 msgstr[0] "(%d yol dışlandı) uygulanacak."
 msgstr[1] "(%d yol dışlandı) uygulanacak."
 
+#: admin/views/main.php:112
 msgid "No exclusion rules defined."
 msgstr "Hiçbir dışlama kuralı tanımlanmamış."
 
+#: admin/views/main.php:112
 msgid "Add exclusions"
 msgstr "Dışlamalar ekle"
 
+#: admin/views/main.php:112
 msgid "in Settings if needed."
 msgstr "Gerekirse Ayarlar'da."
 
+#: admin/views/main.php:127
 msgid "Notes (optional)"
 msgstr "Notlar (isteğe bağlı)"
 
+#: admin/views/main.php:128
 msgid "e.g. Before plugin update"
 msgstr "örn. Eklenti güncellemesi öncesi"
 
+#: admin/views/main.php:36
+#: admin/views/main.php:142
 msgid "Start Backup"
 msgstr "Yedeklemeyi Başlat"
 
+#: admin/views/main.php:155
 msgid "Preparing backup…"
 msgstr "Yedek hazırlanıyor…"
 
+#: admin/class-wpbn-admin.php:182
+#: admin/class-wpbn-ui.php:100
+#: admin/views/main.php:208
 msgid "Backups"
 msgstr "Yedekler"
 
-msgid "Clean Temp"
-msgstr "Temp Temizle"
-
+#: admin/views/main.php:211
 msgid "Clean up leftover temporary files and folders"
 msgstr "Kalan geçici dosya ve klasörleri temizle"
 
+#: admin/views/main.php:24
+#: admin/views/main.php:218
 msgid "No backups yet. Create your first backup above."
 msgstr "Henüz yedek yok. Yukarıdan ilk yedeğinizi oluşturun."
 
+#: admin/class-wpbn-admin.php:290
+#: admin/views/history.php:146
+#: admin/views/main.php:224
 msgid "Filename"
 msgstr "Dosya Adı"
 
+#: admin/class-wpbn-admin.php:277
+#: admin/class-wpbn-admin.php:291
+#: admin/class-wpbn-admin.php:419
+#: admin/views/history.php:147
 msgid "Size"
 msgstr "Boyut"
 
+#: admin/class-wpbn-admin.php:276
+#: admin/class-wpbn-admin.php:292
+#: admin/class-wpbn-admin.php:415
+#: admin/views/history.php:150
+#: admin/views/logs.php:84
+#: admin/views/main.php:225
 msgid "Status"
 msgstr "Durum"
 
+#: admin/class-wpbn-admin.php:293
+#: admin/views/logs.php:85
 msgid "Created"
 msgstr "Oluşturuldu"
 
+#: admin/class-wpbn-admin.php:294
+#: admin/views/history.php:153
+#: admin/views/main.php:226
+#: admin/views/main.php:260
 msgid "Actions"
 msgstr "İşlemler"
 
+#: admin/class-wpbn-ui.php:182
+#: admin/views/logs.php:108
+#: admin/views/main.php:232
 msgid "Complete"
 msgstr "Tamamlandı"
 
+#: admin/class-wpbn-admin.php:263
+#: admin/class-wpbn-admin.php:404
+#: admin/views/history.php:160
 msgid "Completed"
 msgstr "Tamamlandı"
 
+#: admin/class-wpbn-admin.php:405
+#: admin/class-wpbn-ui.php:166
+#: admin/class-wpbn-ui.php:182
+#: admin/views/history.php:72
+#: admin/views/history.php:162
+#: admin/views/logs.php:106
+#: admin/views/main.php:233
 msgid "Failed"
 msgstr "Başarısız"
 
+#: admin/class-wpbn-admin.php:406
+#: admin/views/history.php:163
+#: admin/views/main.php:234
 msgid "Pending"
 msgstr "Bekliyor"
 
+#: admin/views/history.php:232
 msgid "Download"
 msgstr "İndir"
 
+#: admin/class-wpbn-admin.php:270
 msgid "Installer"
 msgstr "Yükleyici"
 
+#: admin/views/main.php:258
 msgid "Restore"
 msgstr "Geri Yükle"
 
+#: admin/views/main.php:258
 msgid "Restore requires the premium version"
 msgstr "Geri yükleme premium sürümünü gerektirir"
 
+#: admin/views/main.php:173
 msgid "Site Information"
 msgstr "Site Bilgileri"
 
-msgid "Plugin Version"
-msgstr "Eklenti Sürümü"
-
+#: admin/views/main.php:181
 msgid "Site URL"
 msgstr "Site URL'si"
 
+#: admin/views/main.php:182
 msgid "WP Version"
 msgstr "WP Sürümü"
 
+#: admin/views/main.php:182
 msgid "PHP Version"
 msgstr "PHP Sürümü"
 
+#: admin/views/main.php:184
 msgid "Backup Dir"
 msgstr "Yedek Dizini"
 
+#: admin/views/main.php:183
 msgid "Max Backups"
 msgstr "Maks. Yedek"
 
-msgid "ZIP Method"
-msgstr "ZIP Yöntemi"
-
+#: admin/views/main.php:176
 msgid "ZipArchive (PHP)"
 msgstr "ZipArchive (PHP)"
 
+#: admin/views/main.php:176
 msgid "ZipArchive not available"
 msgstr "ZipArchive kullanılamıyor"
 
+#: admin/views/main.php:185
+#: admin/views/settings.php:30
 msgid "Exclusions"
 msgstr "Dışlamalar"
 
+#. translators: %d: number of excluded paths
+#: admin/views/main.php:189
+#, php-format
 msgid "%d path excluded"
 msgid_plural "%d paths excluded"
 msgstr[0] "%d yol dışlandı"
 msgstr[1] "%d yol dışlandı"
 
+#: admin/views/main.php:197
 msgid "add rules"
 msgstr "kural ekle"
 
+#: admin/views/main.php:197
 msgid "None"
 msgstr "Yok"
 
+#: admin/views/main.php:163
+#: admin/views/main.php:167
 msgid "Auto Backup"
 msgstr "Otomatik Yedek"
 
+#: admin/views/main.php:167
 msgid "Disabled"
 msgstr "Devre Dışı"
 
+#: admin/class-wpbn-admin.php:185
+#: admin/class-wpbn-ui.php:103
+#: admin/views/settings.php:9
 msgid "Settings"
 msgstr "Ayarlar"
 
+#: admin/views/settings.php:10
 msgid "Configure backups & notifications"
 msgstr "Yedeklemeleri ve bildirimleri yapılandırın"
 
+#: admin/views/logs.php:82
+#: admin/views/settings.php:22
 msgid "Backup"
 msgstr "Yedekleme"
 
+#: admin/views/settings.php:24
 msgid "Auto Backups"
 msgstr "Otomatik Yedekler"
 
+#: admin/views/settings.php:27
 msgid "General"
 msgstr "Genel"
 
+#: admin/views/settings.php:53
 msgid "Advanced"
 msgstr "Gelişmiş"
 
+#: admin/views/settings.php:55
 msgid "Notifications"
 msgstr "Bildirimler"
 
+#: admin/views/settings.php:58
+#: admin/views/settings.php:266
 msgid "Emergency Recovery"
 msgstr "Acil Kurtarma"
 
+#: admin/views/settings.php:35
 msgid "Google Drive"
 msgstr "Google Drive"
 
+#: admin/views/settings.php:38
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
+#: admin/views/settings.php:41
 msgid "Wasabi"
 msgstr "Wasabi"
 
+#: admin/views/settings.php:44
 msgid "Dropbox"
 msgstr "Dropbox"
 
+#: admin/views/settings.php:47
 msgid "OneDrive"
 msgstr "OneDrive"
 
+#: admin/views/settings.php:50
 msgid "FTP / SFTP"
 msgstr "FTP / SFTP"
 
+#: admin/views/history.php:152
 msgid "Cloud"
 msgstr "Bulut"
 
+#: admin/views/settings.php:73
 msgid "Automatic Backups"
 msgstr "Otomatik Yedekler"
 
+#: admin/views/settings.php:73
 msgid "Schedule daily, weekly or monthly backups that run automatically. Never forget to back up again."
 msgstr "Otomatik olarak çalışan günlük, haftalık veya aylık yedeklemeleri zamanlayın. Yedeklemeyi bir daha unutmayın."
 
+#: admin/views/settings.php:78
 msgid "Google Drive Backup"
 msgstr "Google Drive Yedekleme"
 
+#: admin/views/settings.php:78
 msgid "Automatically upload your backups to Google Drive after every backup. Connect multiple cloud destinations simultaneously."
 msgstr "Her yedeklemeden sonra yedeklerinizi Google Drive'a otomatik yükleyin. Birden fazla bulut hedefine aynı anda bağlanın."
 
+#: admin/views/settings.php:83
 msgid "Amazon S3 Backup"
 msgstr "Amazon S3 Yedekleme"
 
+#: admin/views/settings.php:83
 msgid "Automatically upload your backups to Amazon S3. Any region, custom bucket and prefix."
 msgstr "Yedeklerinizi Amazon S3'e otomatik olarak yükleyin. Herhangi bir bölge, özel kova ve ön ek."
 
+#: admin/views/settings.php:88
 msgid "Wasabi Cloud Backup"
 msgstr "Wasabi Bulut Yedekleme"
 
+#: admin/views/settings.php:88
 msgid "Upload backups to Wasabi S3-compatible storage. Low-cost, no egress fees."
 msgstr "Yedekleri Wasabi S3 uyumlu depolamaya yükleyin. Düşük maliyet, çıkış ücreti yok."
 
+#: admin/views/settings.php:93
 msgid "Dropbox Backup"
 msgstr "Dropbox Yedekleme"
 
+#: admin/views/settings.php:93
 msgid "Automatically upload your backups to Dropbox. OAuth2 authorization, folder picker."
 msgstr "Yedeklerinizi Dropbox'a otomatik olarak yükleyin. OAuth2 yetkilendirme, klasör seçici."
 
+#: admin/views/settings.php:98
 msgid "OneDrive Backup"
 msgstr "OneDrive Yedekleme"
 
+#: admin/views/settings.php:98
 msgid "Automatically upload your backups to Microsoft OneDrive. Personal and business accounts."
 msgstr "Yedeklerinizi Microsoft OneDrive'a otomatik olarak yükleyin. Kişisel ve kurumsal hesaplar."
 
+#: admin/views/settings.php:103
 msgid "FTP / SFTP Backup"
 msgstr "FTP / SFTP Yedekleme"
 
+#: admin/views/settings.php:103
 msgid "Upload your backups to any FTP or SFTP server automatically."
 msgstr "Yedeklerinizi herhangi bir FTP veya SFTP sunucusuna otomatik olarak yükleyin."
 
+#: admin/views/settings.php:110
 msgid "General Settings"
 msgstr "Genel Ayarlar"
 
+#: admin/views/settings.php:113
 msgid "Maximum Backups to Keep"
 msgstr "Tutulacak Maksimum Yedek Sayısı"
 
+#: admin/views/settings.php:115
 msgid "Oldest backups are deleted automatically when this limit is exceeded."
 msgstr "Bu sınır aşıldığında en eski yedekler otomatik olarak silinir."
 
+#: admin/views/settings.php:118
 msgid "ZIP Chunk Size (MB)"
 msgstr "ZIP Parça Boyutu (MB)"
 
+#. translators: %d: auto-calculated chunk size in MB
+#: admin/views/settings.php:126
+#, php-format
 msgid "Auto-calculated: %d MB"
 msgstr "Otomatik hesaplama: %d MB"
 
+#: admin/views/settings.php:129
 msgid "Reset to auto"
 msgstr "Otomatiğe sıfırla"
 
+#: admin/class-wpbn-admin.php:264
 msgid "↺ Recalculate"
 msgstr "↺ Yeniden Hesapla"
 
+#: admin/views/settings.php:133
 msgid "Recalculate"
 msgstr "Yeniden Hesapla"
 
+#: admin/views/settings.php:135
 msgid "Maximum total file size processed per ZIP request. Auto-calculated based on your server's available memory."
 msgstr "ZIP isteği başına işlenen maksimum toplam dosya boyutu. Sunucunuzun kullanılabilir belleğine göre otomatik hesaplanır."
 
+#: admin/views/settings.php:144
 msgid "Files Per Chunk"
 msgstr "Parça Başına Dosya"
 
+#: admin/views/settings.php:147
 msgid "Auto:"
 msgstr "Otomatik:"
 
+#: admin/views/settings.php:147
 msgid "files"
 msgstr "dosya"
 
+#: admin/views/settings.php:152
 msgid "Override"
 msgstr "Geçersiz Kıl"
 
+#: admin/views/settings.php:159
 msgid "Auto-calculated from chunk size. Override only if you need a custom value."
 msgstr "Parça boyutundan otomatik hesaplanır. Yalnızca özel bir değere ihtiyaç duyarsanız geçersiz kılın."
 
+#: admin/views/settings.php:162
 msgid "Backup Encryption"
 msgstr "Yedek Şifreleme"
 
+#: admin/views/settings.php:165
 msgid "Enable AES-256 encryption for all backups"
 msgstr "Tüm yedekler için AES-256 şifrelemeyi etkinleştir"
 
-msgid "When enabled, <code>database.sql</code> inside each backup ZIP is encrypted. The password is stored securely using your WordPress secret keys."
-msgstr "Etkinleştirildiğinde, her yedek ZIP içindeki <code>database.sql</code> şifrelenir. Parola, WordPress gizli anahtarları kullanılarak güvenli şekilde saklanır."
-
+#: admin/views/settings.php:172
 msgid "Encryption Password"
 msgstr "Şifreleme Parolası"
 
+#: admin/views/settings.php:173
 msgid "(saved — enter new to change)"
 msgstr "(kayıtlı — değiştirmek için yenisini girin)"
 
+#: admin/views/settings.php:173
 msgid "Enter a strong password"
 msgstr "Güçlü bir parola girin"
 
+#: admin/views/settings.php:178
 msgid "If you lose this password, encrypted backups cannot be restored."
 msgstr "Bu parolayı kaybederseniz, şifreli yedekler geri yüklenemez."
 
+#: admin/views/settings.php:207
 msgid "Email Notifications"
 msgstr "E-posta Bildirimleri"
 
+#: admin/views/settings.php:207
 msgid "Get notified by email on backup success or failure. Includes error details for quick diagnosis."
 msgstr "Yedekleme başarısında veya başarısızlığında e-posta ile bildirim alın. Hızlı teşhis için hata ayrıntıları içerir."
 
+#: admin/views/settings.php:214
 msgid "Excluded Folders"
 msgstr "Dışlanan Klasörler"
 
+#: admin/views/settings.php:215
 msgid "Select folders to exclude from backups. The backup folder is already excluded automatically."
 msgstr "Yedeklerden hariç tutulacak klasörleri seçin. Yedek klasörü zaten otomatik olarak hariç tutulmuştur."
 
+#: admin/views/settings.php:218
 msgid "Cache directories"
 msgstr "Önbellek dizinleri"
 
+#: includes/class-wpbn-backup.php:799
 msgid "General cache — W3TC, WP Super Cache, WP Rocket"
 msgstr "Genel önbellek — W3TC, WP Super Cache, WP Rocket"
 
+#: includes/class-wpbn-backup.php:800
 msgid "Uploads cache — various plugins"
 msgstr "Yüklemeler önbelleği — çeşitli eklentiler"
 
+#: includes/class-wpbn-backup.php:801
 msgid "Divi cache"
 msgstr "Divi önbelleği"
 
+#: includes/class-wpbn-backup.php:803
 msgid "Breeze cache"
 msgstr "Breeze önbelleği"
 
+#: includes/class-wpbn-backup.php:802
 msgid "WP-Optimize cache"
 msgstr "WP-Optimize önbelleği"
 
+#: admin/views/settings.php:249
 msgid "No folders selected yet."
 msgstr "Henüz klasör seçilmedi."
 
+#: admin/class-wpbn-admin.php:265
+#: admin/views/main.php:102
+#: admin/views/settings.php:254
 msgid "Loading…"
 msgstr "Yükleniyor…"
 
+#: admin/views/settings.php:266
 msgid "Access and restore your backups even when WordPress is completely broken — directly from your browser, no admin panel needed."
 msgstr "WordPress tamamen bozulsa bile yedeklerinize erişin ve geri yükleyin — doğrudan tarayıcınızdan, admin paneline gerek kalmadan."
 
+#: admin/class-wpbn-admin.php:253
+#: admin/views/settings.php:275
 msgid "Save Settings"
 msgstr "Ayarları Kaydet"
 
+#: admin/views/history.php:55
 msgid "Backup History & Statistics"
 msgstr "Yedekleme Geçmişi & İstatistikler"
 
+#: admin/views/history.php:56
 msgid "View backup records, charts and manage files"
 msgstr "Yedek kayıtlarını, grafikleri görüntüleyin ve dosyaları yönetin"
 
+#: admin/views/history.php:63
 msgid "No backups found."
 msgstr "Yedek bulunamadı."
 
+#: admin/views/history.php:70
 msgid "Total Records"
 msgstr "Toplam Kayıt"
 
+#: admin/views/history.php:71
 msgid "Successful"
 msgstr "Başarılı"
 
+#: admin/views/history.php:73
 msgid "Total Size"
 msgstr "Toplam Boyut"
 
+#. translators: %d: number of unregistered backup files
+#: admin/views/history.php:82
+#, php-format
 msgid "%d unregistered backup file found."
 msgid_plural "%d unregistered backup files found."
 msgstr[0] "%d kayıtsız yedek dosyası bulundu."
 msgstr[1] "%d kayıtsız yedek dosyası bulundu."
 
+#: admin/views/history.php:84
 msgid "ZIP file exists on server but has no database record. Use \"Register\" to add it."
 msgstr "ZIP dosyası sunucuda mevcut ancak veritabanı kaydı yok. Eklemek için \"Kayıt Et\" kullanın."
 
+#: admin/class-wpbn-admin.php:278
+#: admin/class-wpbn-admin.php:424
+#: admin/views/history.php:148
 msgid "Duration"
 msgstr "Süre"
 
+#: admin/views/history.php:138
 msgid "Backup List"
 msgstr "Yedek Listesi"
 
+#: admin/views/history.php:151
 msgid "Notes"
 msgstr "Notlar"
 
+#: admin/views/history.php:149
+#: admin/views/logs.php:83
 msgid "Type"
 msgstr "Tür"
 
+#: admin/views/history.php:154
 msgid "Date"
 msgstr "Tarih"
 
+#: admin/views/history.php:161
 msgid "Drive Only"
 msgstr "Yalnızca Drive"
 
+#: admin/views/history.php:164
 msgid "Deleted"
 msgstr "Silindi"
 
+#: admin/views/history.php:165
 msgid "S3 only"
 msgstr "Yalnızca S3"
 
+#: admin/views/history.php:166
 msgid "Wasabi only"
 msgstr "Yalnızca Wasabi"
 
+#: admin/views/history.php:167
 msgid "Dropbox only"
 msgstr "Yalnızca Dropbox"
 
+#: admin/views/history.php:170
 msgid "Multi-cloud"
 msgstr "Çoklu Bulut"
 
+#: admin/views/history.php:171
 msgid "Unregistered"
 msgstr "Kayıtsız"
 
+#: admin/views/history.php:174
 msgid "Manual"
 msgstr "Manuel"
 
+#: admin/views/history.php:175
 msgid "Automatic"
 msgstr "Otomatik"
 
+#: admin/views/history.php:194
 msgid "file deleted, record kept"
 msgstr "dosya silindi, kayıt tutuluyor"
 
+#: admin/class-wpbn-admin.php:268
+#: admin/views/history.php:225
 msgid "Register"
 msgstr "Kayıt Et"
 
+#: admin/views/history.php:240
 msgid "Not local"
 msgstr "Yerel değil"
 
+#: admin/views/logs.php:4
+#: includes/class-wpbn-ajax.php:75
+#: includes/class-wpbn-ajax.php:354
+#: includes/class-wpbn-ajax.php:393
 msgid "Permission denied."
 msgstr "Erişim reddedildi."
 
+#: includes/class-wpbn-ajax.php:78
+#: includes/class-wpbn-ajax.php:357
+#: includes/class-wpbn-ajax.php:396
 msgid "Security check failed."
 msgstr "Güvenlik denetimi başarısız oldu."
 
+#: includes/class-wpbn-ajax.php:361
+#: includes/class-wpbn-ajax.php:400
 msgid "Invalid backup ID."
 msgstr "Geçersiz yedek kimliği."
 
+#: includes/class-wpbn-ajax.php:367
 msgid "Backup not found."
 msgstr "Yedek bulunamadı."
 
+#: includes/class-wpbn-ajax.php:370
 msgid "Backup file not found on disk."
 msgstr "Yedek dosyası diskte bulunamadı."
 
-msgid "Installer template not found."
-msgstr "Yükleyici şablonu bulunamadı."
-
+#: admin/class-wpbn-admin.php:249
+#: admin/views/main.php:133
 msgid "Calculating…"
 msgstr "Hesaplanıyor…"
 
+#: admin/class-wpbn-admin.php:250
 msgid "Could not calculate"
 msgstr "Hesaplanamadı"
 
+#: admin/class-wpbn-admin.php:251
 msgid "✅ Settings saved!"
 msgstr "✅ Ayarlar kaydedildi!"
 
+#: admin/class-wpbn-admin.php:252
+#: admin/class-wpbn-admin.php:300
 msgid "Saving…"
 msgstr "Kaydediliyor…"
 
+#: admin/class-wpbn-admin.php:254
 msgid "Save failed"
 msgstr "Kayıt başarısız"
 
+#: admin/class-wpbn-admin.php:255
 msgid "⏳ Cleaning…"
 msgstr "⏳ Temizleniyor…"
 
+#: admin/class-wpbn-admin.php:256
+#: admin/views/main.php:211
 msgid "🧹 Clean Temp Files"
 msgstr "🧹 Geçici Dosyaları Temizle"
 
+#: admin/class-wpbn-admin.php:257
 msgid "No temp files found to clean."
 msgstr "Temizlenecek geçici dosya bulunamadı."
 
+#: admin/class-wpbn-admin.php:258
 msgid "❌ Request failed."
 msgstr "❌ İstek başarısız oldu."
 
+#: admin/class-wpbn-admin.php:259
+#: admin/class-wpbn-admin.php:400
+#: admin/views/main.php:23
 msgid "No backups yet."
 msgstr "Henüz yedek yok."
 
+#: admin/class-wpbn-admin.php:260
 msgid "✅ Complete"
 msgstr "✅ Tamamlandı"
 
+#: admin/class-wpbn-admin.php:261
 msgid "❌ Failed"
 msgstr "❌ Başarısız"
 
+#: admin/class-wpbn-admin.php:262
 msgid "⏳ Pending"
 msgstr "⏳ Bekliyor"
 
-msgid "Testing…"
-msgstr "Test ediliyor…"
-
-msgid "🧪 Test Connection"
-msgstr "🧪 Bağlantıyı Test Et"
-
-msgid "❌ Server error"
-msgstr "❌ Sunucu hatası"
-
-msgid "❌ Failed to load."
-msgstr "❌ Yüklenemedi."
-
+#: admin/class-wpbn-admin.php:267
 msgid "Error: "
 msgstr "Hata: "
 
+#: admin/class-wpbn-admin.php:275
 msgid "Unknown error"
 msgstr "Bilinmeyen hata"
 
-msgid "⏳ Starting…"
-msgstr "⏳ Başlıyor…"
-
-msgid "✅ Backup started."
-msgstr "✅ Yedekleme başladı."
-
-msgid "An error occurred."
-msgstr "Bir hata oluştu."
-
-msgid "▶ Run Now"
-msgstr "▶ Şimdi Çalıştır"
-
+#: admin/class-wpbn-admin.php:411
 msgid "Last backup"
 msgstr "Son yedek"
 
-msgid "Scheduled backup"
-msgstr "Zamanlanmış yedek"
-
-msgid "Next backup"
-msgstr "Sonraki yedek"
-
+#: admin/class-wpbn-admin.php:279
+#: admin/class-wpbn-admin.php:432
 msgid "+ New Backup"
 msgstr "+ Yeni Yedek"
 
+#: admin/class-wpbn-admin.php:183
+#: admin/class-wpbn-admin.php:280
+#: admin/class-wpbn-admin.php:433
+#: admin/class-wpbn-ui.php:101
 msgid "History"
 msgstr "Geçmiş"
 
+#: admin/class-wpbn-admin.php:462
 msgid "14-day free trial &nbsp;&middot;&nbsp; No credit card required &nbsp;&mdash;&nbsp; All plans include all features"
 msgstr "14 günlük ücretsiz deneme &nbsp;&middot;&nbsp; Kredi kartı gerekmez &nbsp;&mdash;&nbsp; Tüm planlar tüm özellikleri içerir"
 
+#: admin/class-wpbn-admin.php:281
 msgid "⏳ Exporting database and building file list…"
 msgstr "⏳ Veritabanı dışa aktarılıyor ve dosya listesi oluşturuluyor…"
 
+#: admin/class-wpbn-admin.php:282
 msgid "⏳ Adding files to ZIP…"
 msgstr "⏳ Dosyalar ZIP'e ekleniyor…"
 
-msgid "☁️ Uploading to cloud storage…"
-msgstr "☁️ Bulut depolamaya yükleniyor…"
-
+#: admin/class-wpbn-admin.php:283
 msgid "⏳ Connection lost — backup continues in background. You can close this page safely."
 msgstr "⏳ Bağlantı kesildi — yedekleme arka planda devam ediyor. Bu sayfayı güvenle kapatabilirsiniz."
 
+#: admin/class-wpbn-admin.php:284
 msgid "Server connection lost (init)."
 msgstr "Sunucu bağlantısı kesildi (başlangıç)."
 
+#: admin/class-wpbn-admin.php:285
 msgid "✅ Backup complete!"
 msgstr "✅ Yedekleme tamamlandı!"
 
+#: admin/class-wpbn-admin.php:286
 msgid "✅ Backup completed."
 msgstr "✅ Yedekleme tamamlandı."
 
+#: admin/class-wpbn-admin.php:287
 msgid "Are you sure you want to delete this backup? The file will be removed from the server but the record will remain in history."
 msgstr "Bu yedeği silmek istediğinizden emin misiniz? Dosya sunucudan kaldırılacak, ancak kayıt geçmişte tutulacaktır."
 
+#: admin/class-wpbn-admin.php:288
 msgid "🗑 Deleted"
 msgstr "🗑 Silindi"
 
-msgid "⏳ Uploading…"
-msgstr "⏳ Yükleniyor…"
-
-msgid "☁️ Drive only"
-msgstr "☁️ Yalnızca Drive"
-
-msgid "☁️ OneDrive only"
-msgstr "☁️ Yalnızca OneDrive"
-
-msgid "Disconnect Dropbox? You will need to re-authorize to upload backups."
-msgstr "Dropbox bağlantısını kesin? Yedek yüklemek için yeniden yetkilendirmeniz gerekecek."
-
-msgid "Disconnect OneDrive? You will need to re-authorize to upload backups."
-msgstr "OneDrive bağlantısını kesin? Yedek yüklemek için yeniden yetkilendirmeniz gerekecek."
-
-msgid "Disconnect Google Drive? You will need to re-authorize to upload backups."
-msgstr "Google Drive bağlantısını kesin? Yedek yüklemek için yeniden yetkilendirmeniz gerekecek."
-
+#: admin/class-wpbn-admin.php:295
 msgid "⚠️ Previous backup stopped unexpectedly."
 msgstr "⚠️ Önceki yedekleme beklenmedik şekilde durdu."
 
+#: admin/class-wpbn-admin.php:296
 msgid "Reason:"
 msgstr "Neden:"
 
+#: admin/class-wpbn-admin.php:297
 msgid "You can start a new backup."
 msgstr "Yeni bir yedek başlatabilirsiniz."
 
+#: admin/class-wpbn-admin.php:298
 msgid "Backup failed."
 msgstr "Yedekleme başarısız oldu."
 
+#: admin/views/logs.php:44
 msgid "Activity Logs"
 msgstr "Aktivite Günlükleri"
 
+#: admin/views/logs.php:45
 msgid "Per-backup log entries for debugging and audit"
 msgstr "Hata ayıklama ve denetim için yedek başına günlük kayıtları"
 
+#: admin/views/logs.php:53
 msgid "Keep logs for last"
 msgstr "Son şu kadar yedek için günlükleri tut"
 
+#: admin/views/logs.php:57
 msgid "backups"
 msgstr "yedek"
 
+#: admin/views/logs.php:76
 msgid "Backup Logs"
 msgstr "Yedek Günlükleri"
 
+#: admin/views/logs.php:86
 msgid "Log entries"
 msgstr "Günlük kayıtları"
 
+#: admin/views/logs.php:117
 msgid "warn"
 msgstr "uyarı"
 
+#: admin/views/logs.php:120
 msgid "err"
 msgstr "hata"
 
+#: admin/views/logs.php:68
 msgid "No log entries yet. Run a backup to start collecting logs."
 msgstr "Henüz günlük kaydı yok. Günlük toplamaya başlamak için bir yedek alın."
 
+#: admin/views/logs.php:128
 msgid "No log entries."
 msgstr "Günlük kaydı yok."
 
+#: admin/views/logs.php:156
 msgid "System Logs"
 msgstr "Sistem Günlükleri"
 
+#: admin/views/logs.php:157
 msgid "(not tied to a specific backup)"
 msgstr "(belirli bir yedekle ilişkili değil)"
 
+#: admin/views/logs.php:164
 msgid "Level"
 msgstr "Seviye"
 
-msgid "Show logs"
-msgstr "Günlükleri göster"
-
-msgid "Hide logs"
-msgstr "Günlükleri gizle"
-
+#: admin/class-wpbn-admin.php:184
+#: admin/class-wpbn-ui.php:102
 msgid "Logs"
 msgstr "Günlükler"
 
+#: includes/class-wpbn-ajax.php:702
 msgid "Saved."
 msgstr "Kaydedildi."
 
+#: admin/views/logs.php:163
 msgid "Time"
 msgstr "Zaman"
 
+#: admin/views/logs.php:165
 msgid "Message"
 msgstr "Mesaj"
 
+#: admin/class-wpbn-admin.php:302
 msgid "Last backup:"
 msgstr "Son yedek:"
 
+#: admin/class-wpbn-admin.php:303
 msgid "today"
 msgstr "bugün"
 
+#. translators: %d: number of days
+#: admin/class-wpbn-admin.php:305
+#, php-format
 msgid "%d day ago"
 msgstr "%d gün önce"
 
+#. translators: %d: number of days
+#: admin/class-wpbn-admin.php:307
+#, php-format
 msgid "%d days ago"
 msgstr "%d gün önce"
 
+#: admin/class-wpbn-admin.php:308
 msgid "Plugins changed"
 msgstr "Eklentiler değişti"
 
+#: admin/class-wpbn-admin.php:309
 msgid "Themes changed"
 msgstr "Temalar değişti"
 
+#: admin/class-wpbn-admin.php:310
 msgid "New uploads"
 msgstr "Yeni yüklemeler"
 
+#: admin/views/main.php:60
 msgid "Dismiss"
 msgstr "Kapat"
 
 #. translators: 1: files processed, 2: total files, 3: percentage
-#: admin/class-wpbn-admin.php
+#: admin/class-wpbn-admin.php:325
 msgid "{offset} / {total} files ({percent}%)"
 msgstr "{offset} / {total} dosya ({percent}%)"
 
+#: admin/class-wpbn-admin.php:133
 msgid "Nota Backup & Restore — security warning:"
 msgstr "Nota Backup & Restore — güvenlik uyarısı:"
 
+#: admin/class-wpbn-admin.php:134
 msgid "Leftover installer/migration files were found in your site root. They may expose your database and should be removed:"
 msgstr "Site kök dizininde unutulmuş kurulum/taşıma dosyaları bulundu. Bunlar veritabanınızı ifşa edebilir ve kaldırılmalıdır:"
 
+#: admin/class-wpbn-admin.php:137
 msgid "Delete files safely"
 msgstr "Dosyaları güvenle sil"
 
+#: admin/class-wpbn-admin.php:138
 msgid "Ignore"
 msgstr "Yoksay"
 
+#: admin/class-wpbn-admin.php:157
 msgid "The listed files will be permanently deleted from the site root. Continue?"
 msgstr "Listelenen dosyalar site kök dizininden kalıcı olarak silinecek. Devam edilsin mi?"
 
+#: admin/class-wpbn-admin.php:154
+#: admin/class-wpbn-admin.php:162
 msgid "Request failed."
 msgstr "İstek başarısız oldu."
 
+#. translators: %s: comma-separated list of filenames
+#: includes/class-wpbn-ajax.php:60
+#, php-format
 msgid "Could not delete: %s — check file permissions."
 msgstr "Silinemedi: %s — dosya izinlerini kontrol edin."
 
+#: admin/class-wpbn-admin.php:317
 msgid "Happy with the backup? A quick review on WordPress.org means a lot — thank you!"
 msgstr "Yedeklemeden memnun musunuz? WordPress.org'da kısa bir yorum bizim için çok şey ifade eder — teşekkürler!"
 
+#: admin/class-wpbn-admin.php:346
 msgid "You've been using <strong>Nota Backup & Restore</strong> for 2 weeks — if it's been reliable for you, a quick review on WordPress.org would mean a lot. Thank you!"
 msgstr "Nota Backup & Restore'u 2 haftadır kullanıyorsunuz — güvenilir buldуysanız, WordPress.org'da kısa bir yorum bizim için çok şey ifade eder. Teşekkürler!"
+
+#: admin/class-wpbn-admin.php:289
+#: admin/views/main.php:265
+#: admin/views/main.php:269
+msgid "Delete"
+msgstr "Sil"
+
+#: admin/class-wpbn-ui.php:111
+msgid "PRO"
+msgstr "PRO"
+
+#: admin/class-wpbn-ui.php:153
+msgid "DB Only"
+msgstr "Sadece Veritabanı"
+
+#. translators: %s: date and time of the next scheduled backup
+#: admin/class-wpbn-ui.php:174
+#, php-format
+msgid "Next backup: %s"
+msgstr "Sonraki yedek: %s"
+
+#: admin/class-wpbn-ui.php:179
+#: admin/class-wpbn-ui.php:180
+msgid "Backups in the last 30 days"
+msgstr "Son 30 gündeki yedekler"
+
+#: admin/class-wpbn-ui.php:183
+msgid "Scheduled"
+msgstr "Zamanlanmış"
+
+#: admin/views/history.php:168
+msgid "OneDrive only"
+msgstr "Sadece OneDrive"
+
+#: admin/views/history.php:169
+msgid "FTP only"
+msgstr "Sadece FTP"
+
+#: admin/views/history.php:235
+msgid "SQLite DB"
+msgstr "SQLite DB"
+
+#. translators: %s: human-readable time difference, e.g. "2 hours"
+#: admin/views/main.php:19
+#, php-format
+msgid "Last backup %s ago"
+msgstr "Son yedek %s önce"
+
+#. Plugin URI of the plugin
+#: nota-backup-restore.php
+msgid "https://www.wp-nota.com"
+msgstr "https://www.wp-nota.com"
+
+#. Description of the plugin
+#: nota-backup-restore.php
+msgid "Full site backup plugin. Backup files + database with one click. Cloud storage and restore features available in the premium version."
+msgstr "Tam site yedekleme eklentisi. Dosyaları + veritabanını tek tıkla yedekleyin. Bulut depolama ve geri yükleme özellikleri premium sürümde mevcuttur."
+
+#. Author of the plugin
+#: nota-backup-restore.php
+msgid "wp-nota.com"
+msgstr "wp-nota.com"
+
+#. Author URI of the plugin
+#: nota-backup-restore.php
+msgid "https://wp-nota.com"
+msgstr "https://wp-nota.com"
+
+#. translators: 1: coupon code
+#: admin/class-wpbn-admin.php:49
+#, php-format
+msgid "<strong>Black Friday is coming:</strong> 40%% off your first year of Nota Backup &amp; Restore Pro with code <code>%1$s</code> — 27 Nov to 1 Dec."
+msgstr "<strong>Black Friday yaklaşıyor:</strong> <code>%1$s</code> koduyla Nota Backup &amp; Restore Pro'nun ilk yılında %%40 indirim — 27 Kasım – 1 Aralık."
+
+#. translators: 1: coupon code
+#: admin/class-wpbn-admin.php:57
+#, php-format
+msgid "<strong>Black Friday:</strong> 40%% off your first year of Nota Backup &amp; Restore Pro with code <code>%1$s</code> — until 1 Dec."
+msgstr "<strong>Black Friday:</strong> <code>%1$s</code> koduyla Nota Backup &amp; Restore Pro'nun ilk yılında %%40 indirim — 1 Aralık'a kadar."
+
+#: admin/class-wpbn-admin.php:65
+msgid "See Pro features"
+msgstr "Pro özelliklerini gör"
+
+#: admin/class-wpbn-admin.php:266
+msgid "Failed to load."
+msgstr "Yüklenemedi."
+
+#: admin/class-wpbn-admin.php:269
+msgid "⬇ Download"
+msgstr "⬇ İndir"
+
+#: admin/class-wpbn-admin.php:271
+msgid "📦 ZIP File"
+msgstr "📦 ZIP Dosyası"
+
+#: admin/class-wpbn-admin.php:272
+msgid "🔧 Installer PHP"
+msgstr "🔧 Yükleyici PHP"
+
+#: admin/class-wpbn-admin.php:273
+msgid "↩ Actions"
+msgstr "↩ İşlemler"
+
+#: admin/class-wpbn-admin.php:274
+msgid "↩ Restore"
+msgstr "↩ Geri Yükle"
+
+#: admin/class-wpbn-admin.php:299
+msgid "Are you sure you want to remove encryption? The saved password will be deleted."
+msgstr "Şifrelemeyi kaldırmak istediğinize emin misiniz? Kayıtlı parola silinecek."
+
+#: admin/class-wpbn-admin.php:301
+msgid "✅ Saved"
+msgstr "✅ Kaydedildi"
+
+#: admin/class-wpbn-admin.php:311
+#: admin/views/history.php:111
+msgid "List"
+msgstr "Liste"
+
+#: admin/class-wpbn-admin.php:312
+#: admin/views/history.php:114
+msgid "Calendar"
+msgstr "Takvim"
+
+#: admin/class-wpbn-admin.php:313
+msgid "backup(s)"
+msgstr "yedek"
+
+#: admin/class-wpbn-admin.php:314
+msgid "No backups on this day."
+msgstr "Bu günde yedek yok."
+
+#: admin/class-wpbn-admin.php:318
+msgid "Leave a Review"
+msgstr "Değerlendirme Yaz"
+
+#: admin/class-wpbn-admin.php:319
+msgid "📂 No subdirectories in this folder."
+msgstr "📂 Bu klasörde alt dizin yok."
+
+#: admin/class-wpbn-admin.php:320
+#: admin/views/main.php:95
+msgid "No items selected — all files will be backed up and exclusion rules apply."
+msgstr "Hiçbir öğe seçilmedi — tüm dosyalar yedeklenecek ve dışlama kuralları uygulanacak."
+
+#: admin/class-wpbn-admin.php:321
+msgid "Only selected items will be backed up. Exclusion rules are ignored."
+msgstr "Yalnızca seçilen öğeler yedeklenecek. Dışlama kuralları yoksayılır."
+
+#: admin/class-wpbn-admin.php:322
+#: admin/views/main.php:83
+msgid "All tables will be backed up."
+msgstr "Tüm tablolar yedeklenecek."
+
+#: admin/class-wpbn-admin.php:323
+msgid "Only selected tables will be backed up."
+msgstr "Yalnızca seçili tablolar yedeklenecek."
+
+#: admin/class-wpbn-admin.php:349
+msgid "★ Leave a Review"
+msgstr "★ Değerlendirme Yaz"
+
+#: admin/class-wpbn-admin.php:352
+msgid "Remind me later"
+msgstr "Daha sonra hatırlat"
+
+#: admin/views/history.php:235
+#: admin/views/main.php:262
+msgid "ZIP File"
+msgstr "ZIP Dosyası"
+
+#: admin/views/history.php:236
+#: admin/views/main.php:263
+msgid "Installer PHP"
+msgstr "Yükleyici PHP"
+
+#: admin/views/logs.php:59
+msgid "Save"
+msgstr "Kaydet"
+
+#: admin/views/main.php:85
+#: admin/views/main.php:97
+msgid "Select All"
+msgstr "Tümünü Seç"
+
+#: admin/views/main.php:86
+#: admin/views/main.php:98
+msgid "Deselect All"
+msgstr "Tüm seçimi kaldır"
+
+#: admin/views/main.php:145
+msgid "Archive format:"
+msgstr "Arşiv biçimi:"
+
+#: admin/views/main.php:145
+msgid "ZIP"
+msgstr "ZIP"
+
+#. translators: %s: upgrade URL
+#: admin/views/main.php:148
+#, php-format
+msgid "SQLite format (faster, smaller files, supports incremental updates) is available in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a>."
+msgstr "SQLite biçimi (daha hızlı, daha küçük dosyalar, artımlı güncelleme desteği) <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a> sürümünde mevcuttur."
+
+#: admin/views/main.php:177
+msgid "PDO_SQLite"
+msgstr "PDO_SQLite"
+
+#: admin/views/main.php:177
+msgid "Available"
+msgstr "Mevcut"
+
+#: admin/views/main.php:177
+msgid "Not available"
+msgstr "Mevcut değil"
+
+#: admin/views/main.php:178
+msgid "WP-CLI"
+msgstr "WP-CLI"
+
+#: admin/views/settings.php:61
+#: admin/views/settings.php:271
+msgid "Staging"
+msgstr "Hazırlık Ortamı"
+
+#. translators: <code> tags are intentional HTML
+#: admin/views/settings.php:169
+msgid "When enabled, the database and <code>wp-config.php</code> inside each backup are encrypted. The password is stored securely using your WordPress secret keys."
+msgstr "Etkinleştirildiğinde her yedekteki veritabanı ve <code>wp-config.php</code> şifrelenir. Parola, WordPress gizli anahtarlarınız kullanılarak güvenli biçimde saklanır."
+
+#. translators: %d: minimum number of characters
+#: admin/views/settings.php:176
+#, php-format
+msgid "Use at least %d characters. A long passphrase is stronger than a short complex password."
+msgstr "En az %d karakter kullanın. Uzun bir parola cümlesi, kısa ve karmaşık bir paroladan daha güçlüdür."
+
+#: admin/views/settings.php:180
+msgid "Remove Encryption"
+msgstr "Şifrelemeyi Kaldır"
+
+#: admin/views/settings.php:185
+msgid "Archive Format"
+msgstr "Arşiv Biçimi"
+
+#: admin/views/settings.php:188
+msgid "ZIP (Standard)"
+msgstr "ZIP (Standart)"
+
+#: admin/views/settings.php:192
+msgid "SQLite"
+msgstr "SQLite"
+
+#. translators: %s: upgrade URL
+#: admin/views/settings.php:196
+#, php-format
+msgid "SQLite format is faster, creates smaller files, and supports incremental updates. Available in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a>."
+msgstr "SQLite biçimi daha hızlıdır, daha küçük dosyalar oluşturur ve artımlı güncellemeleri destekler. <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a> sürümünde mevcuttur."
+
+#: admin/views/settings.php:236
+msgid "Server config files"
+msgstr "Sunucu yapılandırma dosyaları"
+
+#: admin/views/settings.php:240
+msgid "Skip .ini files in WordPress root (php.ini, .user.ini, etc.)"
+msgstr "WordPress kök dizinindeki .ini dosyalarını atla (php.ini, .user.ini vb.)"
+
+#: admin/views/settings.php:243
+msgid "These files contain server-specific PHP settings and can break the site after migration. Files inside wp-content/ are not affected."
+msgstr "Bu dosyalar sunucuya özgü PHP ayarları içerir ve taşımadan sonra siteyi bozabilir. wp-content/ içindeki dosyalar etkilenmez."
+
+#: admin/views/settings.php:271
+msgid "Create a full staging copy of your live site with one click. Test plugins, themes or major changes safely — then push to live when ready."
+msgstr "Canlı sitenizin tam bir hazırlık kopyasını tek tıkla oluşturun. Eklentileri, temaları veya büyük değişiklikleri güvenle test edin — hazır olduğunuzda canlıya aktarın."
+
+#: includes/class-wpbn-ajax.php:309
+msgid "Encryption requires the OpenSSL PHP extension, which is not available on this server."
+msgstr "Şifreleme, bu sunucuda bulunmayan OpenSSL PHP eklentisini gerektirir."
+
+#: includes/class-wpbn-ajax.php:314
+msgid "The encryption password cannot contain HTML tags, line breaks, tabs or leading/trailing spaces."
+msgstr "Şifreleme parolası HTML etiketi, satır sonu, sekme veya baştaki/sondaki boşlukları içeremez."
+
+#. translators: %d: minimum number of characters
+#: includes/class-wpbn-ajax.php:319
+#, php-format
+msgid "The encryption password must be at least %d characters long."
+msgstr "Şifreleme parolası en az %d karakter olmalıdır."
+
+#: includes/class-wpbn-ajax.php:328
+msgid "Enter an encryption password to enable encryption."
+msgstr "Şifrelemeyi etkinleştirmek için bir şifreleme parolası girin."
+
+#: includes/class-wpbn-backup.php:765
+msgid "Encryption is enabled, but the OpenSSL PHP extension is not available. The backup was stopped so it is not saved unencrypted. Enable OpenSSL or turn off encryption in Settings."
+msgstr "Şifreleme etkin, ancak OpenSSL PHP eklentisi mevcut değil. Yedek şifrelenmeden kaydedilmesin diye durduruldu. OpenSSL'i etkinleştirin veya Ayarlar'dan şifrelemeyi kapatın."
+
+#: includes/class-wpbn-backup.php:768
+msgid "Encryption is enabled, but no encryption password is set. The backup was stopped so it is not saved unencrypted. Set a password or turn off encryption in Settings."
+msgstr "Şifreleme etkin, ancak şifreleme parolası ayarlanmamış. Yedek şifrelenmeden kaydedilmesin diye durduruldu. Ayarlar'dan bir parola belirleyin veya şifrelemeyi kapatın."
+
+#: includes/class-wpbn-backup.php:770
+msgid "Encryption is enabled, but the saved encryption password could not be read (for example, the WordPress security keys in wp-config.php changed). The backup was stopped so it is not saved unencrypted. Enter the password again in Settings."
+msgstr "Şifreleme etkin, ancak kayıtlı şifreleme parolası okunamadı (örneğin wp-config.php içindeki WordPress güvenlik anahtarları değişti). Yedek şifrelenmeden kaydedilmesin diye durduruldu. Parolayı Ayarlar'dan yeniden girin."

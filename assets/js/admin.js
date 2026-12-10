@@ -1,4 +1,4 @@
-﻿/* WP Backup Nota – Admin JS */
+/* WP Backup Nota – Admin JS */
 
 jQuery(function($){
 
@@ -101,7 +101,7 @@ jQuery(function($){
         $('#tab-' + tab).addClass('active');
     }
 
-    $(document).on('click', '.wpbn-tab, .nav-link[data-tab]', function(e){
+    $(document).on('click', '.wpbn-tab[data-tab], .nav-link[data-tab]', function(e){
         e.preventDefault();
         activateTab($(this).data('tab'));
     });
@@ -282,6 +282,30 @@ jQuery(function($){
         }).fail(function() { fail(wpbn.i18n.server_conn_lost); });
     });
 
+    // Translated labels may carry a decorative emoji prefix; the new UI shows icons instead.
+    function plainLabel(s) {
+        s = String(s == null ? '' : s);
+        try { return s.replace(/^[^\p{L}\p{N}]+/u, ''); } catch (e) { return s; }
+    }
+    function uiIcon(name) {
+        return '<svg class="wpbn-i" aria-hidden="true"><use href="#wpbn-i-' + name + '"></use></svg>';
+    }
+
+    // Hero "Start Backup" only brings the Create New Backup panel into view; the backup
+    // itself starts from that panel's own button, after the user has picked the options.
+    $('#wpbn-hero-start').on('click', function() {
+        var $card = $('#wpbn-start-backup').closest('.card');
+        if (!$card.length) return;
+        $('html, body').animate({ scrollTop: Math.max(0, $card.offset().top - 50) }, 250, function() {
+            var focusEl = $card.find('.wpbn-btype-card--active').get(0) || $card.find('#wpbn-start-backup').get(0);
+            if (focusEl) focusEl.focus({ preventScroll: true });
+        });
+        $card.removeClass('wpbn-card-pulse');
+        void $card.get(0).offsetWidth; // restart the highlight animation
+        $card.addClass('wpbn-card-pulse');
+        setTimeout(function() { $card.removeClass('wpbn-card-pulse'); }, 1600);
+    });
+
     /* ── Delete Backup ───────────────────────────────── */
     $(document).on('click', '.wpbn-delete-backup', function(){
         if (!confirm(wpbn.i18n.confirm_delete)) return;
@@ -295,11 +319,8 @@ jQuery(function($){
             if (res.success) {
                 // Do not remove row — switch to deleted appearance
                 $row.css('opacity', '0.55');
-                $row.find('.wpbn-delete-backup').remove();
-                $row.find('.wpbn-btn-dropdown').remove();
-                // Update status badge
-                var $statusCell = $row.find('td').eq(3);
-                $statusCell.html('<span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:.78rem;font-weight:600;background:#646970;color:#fff;">' + wpbn.i18n.deleted_badge + '</span>');
+                $row.find('.wpbn-acts').empty();
+                $row.find('.wpbn-status').attr('class', 'wpbn-status is-off').text(plainLabel(wpbn.i18n.deleted_badge));
             } else {
                 alert(wpbn.i18n.error_prefix + (res.data ? res.data.message : wpbn.i18n.unknown_error));
             }
@@ -308,22 +329,22 @@ jQuery(function($){
 
     /* ── Cleanup Orphan Files ────────────────────────── */
     $('#wpbn-cleanup-orphans').on('click', function(){
-        var $btn = $(this).prop('disabled', true).text(wpbn.i18n.cleaning);
+        var $btn = $(this).prop('disabled', true).html(uiIcon('broom') + escHtml(plainLabel(wpbn.i18n.cleaning)));
         var $msg = $('#wpbn-cleanup-msg').text('');
         $.post(ajaxUrl, { action:'wpbn_cleanup_orphans', nonce:nonce }, function(res){
             if (res.success) {
                 if (res.data.count > 0) {
-                    $msg.text('✅ ' + res.data.count + ' temp file(s)/folder(s) deleted.').css('color','#00a32a');
+                    $msg.text('✅ ' + res.data.count + ' temp file(s)/folder(s) deleted.').css('color','#1E9E6A');
                 } else {
-                    $msg.text(wpbn.i18n.no_temp_found).css('color','#646970');
+                    $msg.text(wpbn.i18n.no_temp_found).css('color','#5E6B80');
                 }
             } else {
-                $msg.text('❌ ' + wpbn.i18n.error_prefix + (res.data.message || wpbn.i18n.unknown_error)).css('color','#d63638');
+                $msg.text('❌ ' + wpbn.i18n.error_prefix + (res.data.message || wpbn.i18n.unknown_error)).css('color','#D2403A');
             }
         }).fail(function(){
-            $msg.text(wpbn.i18n.request_failed).css('color','#d63638');
+            $msg.text(wpbn.i18n.request_failed).css('color','#D2403A');
         }).always(function(){
-            $btn.prop('disabled', false).text(wpbn.i18n.clean_temp);
+            $btn.prop('disabled', false).html(uiIcon('broom') + escHtml(plainLabel(wpbn.i18n.clean_temp)));
         });
     });
 
@@ -341,52 +362,61 @@ jQuery(function($){
                 return;
             }
 
-            var html = '<table class="widefat wpbn-table"><thead><tr>'
-                + '<th>' + wpbn.i18n.col_filename + '</th><th>' + wpbn.i18n.col_size + '</th><th>' + wpbn.i18n.col_status + '</th><th>' + wpbn.i18n.col_created + '</th><th>' + wpbn.i18n.col_actions + '</th>'
+            var html = '<div class="table-responsive"><table class="table table-hover mb-0"><thead><tr>'
+                + '<th>' + wpbn.i18n.col_filename + '</th><th>' + wpbn.i18n.col_status + '</th><th style="text-align:right;">' + wpbn.i18n.col_actions + '</th>'
                 + '</tr></thead><tbody>';
 
             $.each(backups, function(_i, b){
                 var dlUrl  = wpbn.ajax_url + '?action=wpbn_download_backup&backup_id='    + b.id + '&nonce=' + wpbn.nonce;
                 var insUrl = wpbn.ajax_url + '?action=wpbn_download_installer&backup_id=' + b.id + '&nonce=' + wpbn.nonce;
-                var statusBadge = {
-                    'complete': '<span class="badge wpbn-badge-success">' + wpbn.i18n.status_complete + '</span>',
-                    'failed':   '<span class="badge wpbn-badge-failed">'  + wpbn.i18n.status_failed   + '</span>',
-                    'pending':  '<span class="badge wpbn-badge-pending">' + wpbn.i18n.status_pending   + '</span>',
-                }[b.status] || '<span class="badge bg-secondary">' + escHtml(b.status) + '</span>';
+                var stMap = {
+                    'complete': ['is-ok',   wpbn.i18n.status_complete],
+                    'failed':   ['is-bad',  wpbn.i18n.status_failed],
+                    'pending':  ['is-warn', wpbn.i18n.status_pending]
+                };
+                var st = stMap[b.status] || ['is-off', b.status];
+                var statusBadge = '<span class="wpbn-status ' + st[0] + '">' + escHtml(plainLabel(st[1] || b.status)) + '</span>';
+                var delLabel = escHtml(wpbn.i18n.btn_delete || 'Delete');
 
-                var actionsHtml = '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">';
+                // Same layout as the server-rendered rows: Download ▾ | Actions ▾ | delete.
+                var actionsHtml = '<div class="wpbn-acts">';
                 if (b.local_exists) {
                     actionsHtml += '<div class="wpbn-btn-dropdown">'
-                        + '<button type="button" class="btn btn-outline-secondary btn-sm wpbn-dropdown-toggle">' + wpbn.i18n.download + ' <span style="font-size:.7em;opacity:.7;">▾</span></button>'
+                        + '<button type="button" class="btn btn-outline-secondary btn-sm wpbn-dropdown-toggle">' + uiIcon('down') + escHtml(plainLabel(wpbn.i18n.download)) + uiIcon('chev') + '</button>'
                         + '<div class="wpbn-dropdown-menu">'
-                        + '<a href="' + dlUrl  + '" class="wpbn-dropdown-item wpbn-download-btn">' + wpbn.i18n.download_zip + '</a>'
-                        + '<a href="' + insUrl + '" class="wpbn-dropdown-item wpbn-installer-btn">' + wpbn.i18n.installer_php + '</a>'
-                        + '</div></div>';
-                    actionsHtml += '<div class="wpbn-btn-dropdown">'
-                        + '<button type="button" class="btn btn-outline-warning btn-sm wpbn-dropdown-toggle">' + wpbn.i18n.btn_actions + ' <span style="font-size:.7em;opacity:.7;">▾</span></button>'
+                        + '<a href="' + dlUrl  + '" class="wpbn-dropdown-item wpbn-download-btn">' + uiIcon('folder') + escHtml(plainLabel(wpbn.i18n.download_zip)) + '</a>'
+                        + '<a href="' + insUrl + '" class="wpbn-dropdown-item wpbn-installer-btn">' + uiIcon('server') + escHtml(plainLabel(wpbn.i18n.installer_php)) + '</a>'
+                        + '</div></div>'
+                        + '<div class="wpbn-btn-dropdown">'
+                        + '<button type="button" class="btn btn-outline-secondary btn-sm wpbn-dropdown-toggle wpbn-actions-toggle">' + uiIcon('undo') + escHtml(plainLabel(wpbn.i18n.btn_actions)) + uiIcon('chev') + '</button>'
                         + '<div class="wpbn-dropdown-menu">'
-                        + '<a href="' + escHtml(wpbn.upgrade_url) + '" target="_blank" rel="noopener" class="wpbn-dropdown-item">' + wpbn.i18n.restore_pro_label + ' <span class="wpbn-pro-badge">PRO</span></a>'
+                        + '<a href="' + escHtml(wpbn.upgrade_url) + '" target="_blank" rel="noopener" class="wpbn-dropdown-item">'
+                        + uiIcon('undo') + escHtml(plainLabel(wpbn.i18n.restore_pro_label)) + ' <span class="wpbn-pro-badge">PRO</span></a>'
                         + '</div></div>';
-                } else {
-                    actionsHtml += '<span class="wpbn-muted">&mdash;</span>';
                 }
-                actionsHtml += '<button class="btn btn-outline-danger btn-sm wpbn-delete-backup" data-id="' + b.id + '">🗑</button>';
+                actionsHtml += '<button type="button" class="wpbn-iconbtn is-danger wpbn-delete-backup" data-id="' + b.id + '" aria-label="' + delLabel + '" title="' + delLabel + '">' + uiIcon('trash') + '</button>';
                 actionsHtml += '</div>';
 
+                var meta = '<div class="wpbn-fmeta">'
+                    + (parseInt(b.filesize, 10) > 0 ? '<span>' + formatBytes(parseInt(b.filesize, 10)) + '</span>' : '')
+                    + '<span>' + escHtml(String(b.created_at || '').slice(0, 16)) + '</span>'
+                    + '</div>';
+                var notes = b.notes ? '<div class="wpbn-fnote">' + escHtml(b.notes) + '</div>' : '';
+                var err   = (b.status === 'failed' && b.error_msg)
+                    ? '<div class="wpbn-ferr" title="' + escHtml(b.error_msg) + '">' + escHtml(b.error_msg.length > 120 ? b.error_msg.slice(0, 119) + '…' : b.error_msg) + '</div>'
+                    : '';
+
                 html += '<tr data-id="' + b.id + '">'
-                    + '<td><span class="dashicons dashicons-archive" style="font-size:.9rem;color:#64748b;vertical-align:text-bottom;"></span> ' + escHtml(b.filename) + '</td>'
-                    + '<td>' + formatBytes(b.filesize) + '</td>'
+                    + '<td>' + (/\.db$/.test(b.filename) ? '<span class="wpbn-fmt is-sqlite">SQLite</span>' : '<span class="wpbn-fmt">ZIP</span>') + '<span class="wpbn-fname">' + escHtml(b.filename) + '</span>' + meta + notes + err + '</td>'
                     + '<td>' + statusBadge + '</td>'
-                    + '<td style="white-space:nowrap;">' + escHtml(b.created_at) + '</td>'
-                    + '<td style="text-align:right;">' + actionsHtml + '</td>'
+                    + '<td>' + actionsHtml + '</td>'
                     + '</tr>';
             });
 
-            html += '</tbody></table>';
+            html += '</tbody></table></div>';
             $container.html(html);
         });
     }
-
     /* ── Action Button Dropdowns ────────────────────── */
     $(document).on('click', '.wpbn-dropdown-toggle', function(e) {
         e.stopPropagation();

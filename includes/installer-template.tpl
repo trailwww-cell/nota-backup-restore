@@ -31,6 +31,334 @@ function wpbn_esc( $s ) {
     return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 }
 
+// ── WPBN CRYPTO CORE — BEGIN ────────────────────────────────────────────────
+// Standalone code: an identical copy lives in includes/installer-template.tpl
+// (and, in Premium, includes/recovery-template.php) because those scripts run
+// without WordPress. Change every copy together.
+//
+// Format v2 (one self-contained blob per encrypted file):
+//   "WPBNENC2" | iterations (uint32 BE) | salt (16) | key check (8) | IV (16)
+//   | AES-256-CBC ciphertext (PKCS#7) | HMAC-SHA256 tag (32)
+// PBKDF2-HMAC-SHA256(password, salt, iterations) → 64 bytes: AES key | HMAC key.
+// The tag covers everything before it (encrypt-then-MAC). The key check tells
+// a wrong password apart from a damaged file.
+// Format v1 (older backups): IV (16) | ciphertext, key = SHA-256(password).
+if ( ! function_exists( 'wpbn_crypto_derive' ) ) {
+
+	function wpbn_crypto_available() {
+		return extension_loaded( 'openssl' ) && function_exists( 'hash_pbkdf2' ) && function_exists( 'random_bytes' );
+	}
+
+	function wpbn_crypto_derive( $password, $salt, $iterations ) {
+		static $cache = array();
+		$ck = hash( 'sha256', $password . "\0" . $salt . pack( 'N', $iterations ), true );
+		if ( ! isset( $cache[ $ck ] ) ) {
+			$km           = hash_pbkdf2( 'sha256', (string) $password, $salt, (int) $iterations, 64, true );
+			$mac_key      = substr( $km, 32, 32 );
+			$cache[ $ck ] = array(
+				'enc' => substr( $km, 0, 32 ),
+				'mac' => $mac_key,
+				'kcv' => substr( hash_hmac( 'sha256', 'wpbn-key-check', $mac_key, true ), 0, 8 ),
+			);
+		}
+		return $cache[ $ck ];
+	}
+
+	/** Builds a fresh v2 header; returns array( header, keys ). */
+	function wpbn_crypto_new_header( $password ) {
+		$iterations = 600000;
+		$salt       = random_bytes( 16 );
+		$iv         = random_bytes( 16 );
+		$k          = wpbn_crypto_derive( $password, $salt, $iterations );
+		return array( 'WPBNENC2' . pack( 'N', $iterations ) . $salt . $k['kcv'] . $iv, $k, $iv );
+	}
+
+	function wpbn_crypto_parse_header( $head, &$err ) {
+		if ( strlen( $head ) !== 52 || substr( $head, 0, 8 ) !== 'WPBNENC2' ) { $err = 'corrupt'; return false; }
+		$n          = unpack( 'N', substr( $head, 8, 4 ) );
+		$iterations = (int) $n[1];
+		if ( $iterations < 1000 || $iterations > 10000000 ) { $err = 'corrupt'; return false; }
+		return array(
+			'iterations' => $iterations,
+			'salt'       => substr( $head, 12, 16 ),
+			'kcv'        => substr( $head, 28, 8 ),
+			'iv'         => substr( $head, 36, 16 ),
+		);
+	}
+
+	function wpbn_crypto_is_v2( $data ) {
+		return is_string( $data ) && substr( $data, 0, 8 ) === 'WPBNENC2';
+	}
+
+	/** Reads exactly $n bytes unless the stream ends first (zip:// streams return short reads). */
+	function wpbn_crypto_read( $fh, $n ) {
+		$buf = '';
+		while ( $n > 0 && ! feof( $fh ) ) {
+			$part = fread( $fh, min( $n, 1048576 ) );
+			if ( $part === false || $part === '' ) break;
+			$buf .= $part;
+			$n   -= strlen( $part );
+		}
+		return $buf;
+	}
+
+	function wpbn_crypto_write( $fh, $data ) {
+		$len = strlen( $data );
+		for ( $done = 0; $done < $len; $done += $w ) {
+			$w = fwrite( $fh, $done === 0 ? $data : substr( $data, $done ) );
+			if ( ! $w ) return false;
+		}
+		return true;
+	}
+
+	function wpbn_crypto_encrypt_string( $plain, $password ) {
+		list( $head, $k, $iv ) = wpbn_crypto_new_header( $password );
+		$ct = openssl_encrypt( (string) $plain, 'AES-256-CBC', $k['enc'], OPENSSL_RAW_DATA, $iv );
+		if ( $ct === false ) return false;
+		$body = $head . $ct;
+		return $body . hash_hmac( 'sha256', $body, $k['mac'], true );
+	}
+
+	/** Decrypts a v2 or v1 blob. On failure returns false and sets $err (see wpbn_crypto_error_message()). */
+	function wpbn_crypto_decrypt_string( $blob, $password, &$err = null ) {
+		$err = '';
+		if ( ! is_string( $blob ) || strlen( $blob ) < 32 ) { $err = 'corrupt'; return false; }
+		if ( ! wpbn_crypto_is_v2( $blob ) ) {
+			$plain = openssl_decrypt( substr( $blob, 16 ), 'AES-256-CBC', hash( 'sha256', (string) $password, true ), OPENSSL_RAW_DATA, substr( $blob, 0, 16 ) );
+			if ( $plain === false ) $err = 'legacy';
+			return $plain;
+		}
+		$h = wpbn_crypto_parse_header( substr( $blob, 0, 52 ), $err );
+		if ( ! $h ) return false;
+		$ct_len = strlen( $blob ) - 52 - 32;
+		if ( $ct_len < 16 || $ct_len % 16 ) { $err = 'corrupt'; return false; }
+		$k = wpbn_crypto_derive( $password, $h['salt'], $h['iterations'] );
+		if ( ! hash_equals( $k['kcv'], $h['kcv'] ) ) { $err = 'password'; return false; }
+		if ( ! hash_equals( hash_hmac( 'sha256', substr( $blob, 0, -32 ), $k['mac'], true ), substr( $blob, -32 ) ) ) { $err = 'corrupt'; return false; }
+		$plain = openssl_decrypt( substr( $blob, 52, $ct_len ), 'AES-256-CBC', $k['enc'], OPENSSL_RAW_DATA, $h['iv'] );
+		if ( $plain === false ) $err = 'corrupt';
+		return $plain;
+	}
+
+	/** Streams $in_len bytes from $in to $out as a v2 blob, 1 MB at a time. */
+	function wpbn_crypto_encrypt_stream( $in, $in_len, $out, $password ) {
+		list( $head, $k, $iv ) = wpbn_crypto_new_header( $password );
+		$mac = hash_init( 'sha256', HASH_HMAC, $k['mac'] );
+		hash_update( $mac, $head );
+		if ( ! wpbn_crypto_write( $out, $head ) ) return false;
+		$remaining = max( 0, (int) $in_len );
+		do {
+			$n    = min( 1048576, $remaining );
+			$data = $n > 0 ? wpbn_crypto_read( $in, $n ) : '';
+			if ( strlen( $data ) !== $n ) return false;
+			$remaining -= $n;
+			$last       = ( $remaining === 0 );
+			$ct         = openssl_encrypt( $data, 'AES-256-CBC', $k['enc'], $last ? OPENSSL_RAW_DATA : ( OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING ), $iv );
+			if ( $ct === false || $ct === '' ) return false;
+			$iv = substr( $ct, -16 );
+			hash_update( $mac, $ct );
+			if ( ! wpbn_crypto_write( $out, $ct ) ) return false;
+		} while ( ! $last );
+		return wpbn_crypto_write( $out, hash_final( $mac, true ) );
+	}
+
+	/**
+	 * Streams a v2 or v1 blob of $in_len bytes from $in, writing plaintext to $out.
+	 * Plaintext is written before the v2 tag is checked: on false the caller MUST
+	 * discard everything written to $out. Sets $err on failure.
+	 */
+	function wpbn_crypto_decrypt_stream( $in, $in_len, $out, $password, &$err = null ) {
+		$err    = '';
+		$in_len = (int) $in_len;
+		$first  = wpbn_crypto_read( $in, 16 );
+		if ( $in_len < 32 || strlen( $first ) !== 16 ) { $err = 'corrupt'; return false; }
+		$mac = null;
+		if ( ! wpbn_crypto_is_v2( $first ) ) {
+			$key       = hash( 'sha256', (string) $password, true );
+			$iv        = $first;
+			$remaining = $in_len - 16;
+			if ( $remaining % 16 ) { $err = 'corrupt'; return false; }
+		} else {
+			$head = $first . wpbn_crypto_read( $in, 36 );
+			$h    = wpbn_crypto_parse_header( $head, $err );
+			if ( ! $h ) return false;
+			$remaining = $in_len - 52 - 32;
+			if ( $remaining < 16 || $remaining % 16 ) { $err = 'corrupt'; return false; }
+			$k = wpbn_crypto_derive( $password, $h['salt'], $h['iterations'] );
+			if ( ! hash_equals( $k['kcv'], $h['kcv'] ) ) { $err = 'password'; return false; }
+			$key = $k['enc'];
+			$iv  = $h['iv'];
+			$mac = hash_init( 'sha256', HASH_HMAC, $k['mac'] );
+			hash_update( $mac, $head );
+		}
+		while ( $remaining > 0 ) {
+			$n  = min( 1048576, $remaining );
+			$ct = wpbn_crypto_read( $in, $n );
+			if ( strlen( $ct ) !== $n ) { $err = 'corrupt'; return false; }
+			$remaining -= $n;
+			if ( $mac ) hash_update( $mac, $ct );
+			$plain = openssl_decrypt( $ct, 'AES-256-CBC', $key, $remaining === 0 ? OPENSSL_RAW_DATA : ( OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING ), $iv );
+			if ( $plain === false ) { $err = $mac ? 'corrupt' : 'legacy'; return false; }
+			$iv = substr( $ct, -16 );
+			if ( ! wpbn_crypto_write( $out, $plain ) ) { $err = 'io'; return false; }
+		}
+		if ( $mac ) {
+			$tag = wpbn_crypto_read( $in, 32 );
+			if ( strlen( $tag ) !== 32 || ! hash_equals( hash_final( $mac, true ), $tag ) ) { $err = 'corrupt'; return false; }
+		}
+		return true;
+	}
+
+	function wpbn_crypto_encrypt_file( $src, $dest, $password ) {
+		$in  = @fopen( $src, 'rb' );
+		$out = $in ? @fopen( $dest, 'wb' ) : false;
+		$ok  = $in && $out && wpbn_crypto_encrypt_stream( $in, filesize( $src ), $out, $password );
+		if ( $in ) fclose( $in );
+		if ( $out ) fclose( $out );
+		if ( ! $ok ) @unlink( $dest );
+		return $ok;
+	}
+
+	/** Decrypts $src into $dest; $dest is removed on failure. */
+	function wpbn_crypto_decrypt_file( $src, $dest, $password, &$err = null ) {
+		$err = '';
+		$in  = @fopen( $src, 'rb' );
+		$out = $in ? @fopen( $dest, 'wb' ) : false;
+		if ( ! $in || ! $out ) {
+			$err = 'io';
+			$ok  = false;
+		} else {
+			$ok = wpbn_crypto_decrypt_stream( $in, filesize( $src ), $out, $password, $err );
+		}
+		if ( $in ) fclose( $in );
+		if ( $out ) fclose( $out );
+		if ( ! $ok ) @unlink( $dest );
+		return $ok;
+	}
+
+	// ── SQLite archives (Premium) ─────────────────────────────────────────
+	// One salt per archive in the meta table (enc_format=2, enc_salt, enc_iterations,
+	// enc_kcv). Each row keeps its own IV; v2 rows carry a 32-byte HMAC tag after the
+	// ciphertext that also covers the row's position ($context), so rows cannot be
+	// swapped. Archives without enc_format use v1 (SHA-256 key, no tag).
+
+	/** Writes v2 key parameters for a new archive; returns array( meta, keys ). */
+	function wpbn_crypto_sqlite_new_keys( $password ) {
+		$iterations = 600000;
+		$salt       = random_bytes( 16 );
+		$k          = wpbn_crypto_derive( $password, $salt, $iterations );
+		$meta       = array(
+			'enc_format'     => '2',
+			'enc_salt'       => base64_encode( $salt ),
+			'enc_iterations' => (string) $iterations,
+			'enc_kcv'        => base64_encode( $k['kcv'] ),
+		);
+		return array( $meta, array( 'v' => 2, 'enc' => $k['enc'], 'mac' => $k['mac'] ) );
+	}
+
+	/** Keys for an archive from its meta rows (key => value). v2: checks the password. */
+	function wpbn_crypto_sqlite_keys( $meta, $password, &$err = null ) {
+		$err = '';
+		if ( ! isset( $meta['enc_format'] ) ) {
+			return array( 'v' => 1, 'enc' => hash( 'sha256', (string) $password, true ), 'mac' => '' );
+		}
+		$salt       = base64_decode( (string) ( isset( $meta['enc_salt'] ) ? $meta['enc_salt'] : '' ), true );
+		$kcv        = base64_decode( (string) ( isset( $meta['enc_kcv'] ) ? $meta['enc_kcv'] : '' ), true );
+		$iterations = (int) ( isset( $meta['enc_iterations'] ) ? $meta['enc_iterations'] : 0 );
+		if ( (string) $meta['enc_format'] !== '2' || strlen( (string) $salt ) !== 16 || strlen( (string) $kcv ) !== 8 || $iterations < 1000 || $iterations > 10000000 ) {
+			$err = 'corrupt';
+			return false;
+		}
+		$k = wpbn_crypto_derive( $password, $salt, $iterations );
+		if ( ! hash_equals( $k['kcv'], $kcv ) ) { $err = 'password'; return false; }
+		return array( 'v' => 2, 'enc' => $k['enc'], 'mac' => $k['mac'] );
+	}
+
+	/** Derived keys as a string, for multi-request restores (avoids re-deriving per request). */
+	function wpbn_crypto_keys_export( $keys ) {
+		return bin2hex( chr( (int) $keys['v'] ) . $keys['enc'] . $keys['mac'] );
+	}
+
+	function wpbn_crypto_keys_import( $hex ) {
+		$raw = ( is_string( $hex ) && $hex !== '' && ctype_xdigit( $hex ) ) ? hex2bin( $hex ) : '';
+		if ( strlen( $raw ) < 33 ) return false;
+		$v = ord( $raw[0] );
+		if ( $v === 2 && strlen( $raw ) !== 65 ) return false;
+		return array( 'v' => $v, 'enc' => substr( $raw, 1, 32 ), 'mac' => $v === 2 ? substr( $raw, 33, 32 ) : '' );
+	}
+
+	function wpbn_crypto_row_encrypt( $keys, $data, $context, &$iv ) {
+		$iv = random_bytes( 16 );
+		$ct = openssl_encrypt( (string) $data, 'AES-256-CBC', $keys['enc'], OPENSSL_RAW_DATA, $iv );
+		if ( $ct === false ) return false;
+		if ( (int) $keys['v'] === 2 ) {
+			$ct .= hash_hmac( 'sha256', $context . "\0" . $iv . $ct, $keys['mac'], true );
+		}
+		return $ct;
+	}
+
+	function wpbn_crypto_row_decrypt( $keys, $data, $iv, $context, &$err = null ) {
+		$err = '';
+		if ( ! is_string( $data ) || strlen( (string) $iv ) !== 16 ) { $err = 'corrupt'; return false; }
+		if ( (int) $keys['v'] === 2 ) {
+			if ( strlen( $data ) < 48 ) { $err = 'corrupt'; return false; }
+			$tag  = substr( $data, -32 );
+			$data = substr( $data, 0, -32 );
+			if ( ! hash_equals( hash_hmac( 'sha256', $context . "\0" . $iv . $data, $keys['mac'], true ), $tag ) ) { $err = 'corrupt'; return false; }
+		}
+		$plain = openssl_decrypt( $data, 'AES-256-CBC', $keys['enc'], OPENSSL_RAW_DATA, $iv );
+		if ( $plain === false ) $err = ( (int) $keys['v'] === 2 ) ? 'corrupt' : 'legacy';
+		return $plain;
+	}
+
+	/** Row contexts — writer and every reader must build them identically. */
+	function wpbn_crypto_ctx_file( $path, $is_compressed ) {
+		return 'file:' . $path . ':' . ( $is_compressed ? '1' : '0' );
+	}
+
+	function wpbn_crypto_ctx_chunk( $path, $index, $is_compressed ) {
+		return 'chunk:' . $path . ':' . (int) $index . ':' . ( $is_compressed ? '1' : '0' );
+	}
+
+	function wpbn_crypto_ctx_db( $index ) {
+		return 'db:' . (int) $index;
+	}
+
+	/** db_dump rows store IV (16) + ciphertext (+ v2 tag) in one column. */
+	function wpbn_crypto_db_chunk_decrypt( $keys, $blob, $index, &$err = null ) {
+		$err = '';
+		if ( ! is_string( $blob ) || strlen( $blob ) < 32 ) { $err = 'corrupt'; return false; }
+		return wpbn_crypto_row_decrypt( $keys, substr( $blob, 16 ), substr( $blob, 0, 16 ), wpbn_crypto_ctx_db( $index ), $err );
+	}
+
+	/** All meta rows of a SQLite archive as key => value. */
+	function wpbn_crypto_sqlite_meta( $pdo ) {
+		$meta = array();
+		try {
+			foreach ( $pdo->query( 'SELECT key, value FROM meta' ) as $row ) {
+				$meta[ $row['key'] ] = $row['value'];
+			}
+		} catch ( Exception $e ) {
+			return array();
+		}
+		return $meta;
+	}
+
+	function wpbn_crypto_error_message( $err ) {
+		switch ( $err ) {
+			case 'password':
+				return 'Wrong encryption password.';
+			case 'legacy':
+				return 'Decryption failed. Wrong password or corrupted backup.';
+			case 'io':
+				return 'Could not read or write a file while decrypting. Check disk space and permissions.';
+			default:
+				return 'The encrypted file is damaged or has been modified (integrity check failed).';
+		}
+	}
+}
+// ── WPBN CRYPTO CORE — END ──────────────────────────────────────────────────
+
 function wpbn_json( $data ) {
     header( 'Content-Type: application/json; charset=utf-8' );
     echo json_encode( $data );
@@ -299,6 +627,36 @@ function wpbn_exec_query( $conn, $query, $safe_collation, &$current_table ) {
     return $ok;
 }
 
+/**
+ * Extract a ZIP entry whose name uses "\" separators (created on a Windows host by older
+ * versions) to its normalised "/" path. Entries containing ".." segments are skipped.
+ */
+function wpbn_extract_legacy_entry( ZipArchive $zip, $name ) {
+    $rel = ltrim( str_replace( '\\', '/', $name ), '/' );
+    if ( $rel === '' || preg_match( '#(^|/)\.\.(/|$)#', $rel ) ) return true; // skip unsafe/empty
+    if ( preg_match( '#^[A-Za-z]:/#', $rel ) ) {
+        // Absolute Windows path: a file that lived outside the site root (symlink/junction)
+        // stored under its real path by older versions. It is not part of the site — skip it
+        // instead of failing the whole extraction (Windows cannot create "X:" folders).
+        wpbn_log( 'Skipped entry outside the site root: ' . $name );
+        return true;
+    }
+    $dest = WPBN_ROOT . '/' . $rel;
+    if ( substr( $rel, -1 ) === '/' ) {
+        return is_dir( $dest ) || @mkdir( $dest, 0755, true );
+    }
+    $dir = dirname( $dest );
+    if ( ! is_dir( $dir ) && ! @mkdir( $dir, 0755, true ) ) return false;
+    $in = $zip->getStream( $name );
+    if ( ! $in ) return false;
+    $out = @fopen( $dest, 'wb' );
+    if ( ! $out ) { fclose( $in ); return false; }
+    stream_copy_to_stream( $in, $out );
+    fclose( $in );
+    fclose( $out );
+    return true;
+}
+
 // ── AJAX: extract_zip (chunked) ──────────────────────────────────────────────
 // One batch per AJAX call — ~400 files or ~80 MB, whichever fills first.
 // A single extractTo() on a multi-GB site exceeds proxy/LiteSpeed time limits
@@ -328,18 +686,24 @@ function wpbn_ajax_extract_zip() {
     $batch       = array();
     $batch_bytes = 0;
 
+    $legacy_ok = true;
     while ( $index < $total ) {
         $name = $zip->getNameIndex( $index );
         if ( $name !== false ) {
-            $batch[] = $name;
-            $stat    = $zip->statIndex( $index );
+            $stat = $zip->statIndex( $index );
             $batch_bytes += isset( $stat['size'] ) ? (int) $stat['size'] : 0;
+            if ( strpos( $name, '\\' ) !== false ) {
+                // Backups made on Windows hosts by older versions stored names like "\wp-config.php".
+                $legacy_ok = wpbn_extract_legacy_entry( $zip, $name ) && $legacy_ok;
+            } else {
+                $batch[] = $name;
+            }
         }
         $index++;
-        if ( count( $batch ) >= $max_files || $batch_bytes >= $max_bytes ) break;
+        if ( ( count( $batch ) >= $max_files ) || $batch_bytes >= $max_bytes ) break;
     }
 
-    if ( ! empty( $batch ) && ! $zip->extractTo( WPBN_ROOT, $batch ) ) {
+    if ( ( ! empty( $batch ) && ! $zip->extractTo( WPBN_ROOT, $batch ) ) || ! $legacy_ok ) {
         $zip->close();
         wpbn_log( 'Extract failed in batch ending at index ' . $index );
         wpbn_json( array( 'ok' => false, 'error' => 'Extraction failed around file ' . $index . ' of ' . $total . '. Check disk space and directory permissions, then try again.' ) );
@@ -836,31 +1200,11 @@ function wpbn_ajax_init_import() {
         if ( ! file_exists( $db_sql_file ) ) {
             wpbn_json( array( 'ok' => false, 'error' => 'Encrypted database file not found: ' . $manifest_db_file ) );
         }
-        $key        = hash( 'sha256', $enc_password, true );
-        $out_file   = WPBN_ROOT . '/database.sql';
-        $fh_in      = fopen( $db_sql_file, 'rb' );
-        $fh_out     = fopen( $out_file, 'wb' );
-        if ( ! $fh_in || ! $fh_out ) {
-            wpbn_json( array( 'ok' => false, 'error' => 'Could not open encrypted database file.' ) );
-        }
-        $iv         = fread( $fh_in, 16 );
-        $chunk_size = 1024 * 1024; // 1 MB — must be multiple of 16
-        $ok_dec     = true;
-        while ( ! feof( $fh_in ) ) {
-            $cipher_chunk = fread( $fh_in, $chunk_size );
-            if ( $cipher_chunk === '' || $cipher_chunk === false ) break;
-            $is_last = feof( $fh_in );
-            $flags   = $is_last ? OPENSSL_RAW_DATA : OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING;
-            $plain   = openssl_decrypt( $cipher_chunk, 'AES-256-CBC', $key, $flags, $iv );
-            if ( $plain === false ) { $ok_dec = false; break; }
-            $iv = substr( $cipher_chunk, -16 );
-            fwrite( $fh_out, $plain );
-        }
-        fclose( $fh_in );
-        fclose( $fh_out );
-        if ( ! $ok_dec ) {
-            @unlink( $out_file );
-            wpbn_json( array( 'ok' => false, 'error' => 'Decryption failed. Wrong password or corrupted backup.' ) );
+        // Streaming decrypt (format v2 with integrity check, or v1 for older backups).
+        $out_file = WPBN_ROOT . '/database.sql';
+        $dec_err  = '';
+        if ( ! wpbn_crypto_decrypt_file( $db_sql_file, $out_file, $enc_password, $dec_err ) ) {
+            wpbn_json( array( 'ok' => false, 'error' => wpbn_crypto_error_message( $dec_err ) ) );
         }
         $db_sql_file = $out_file;
         wpbn_log( 'Encrypted backup decrypted successfully (streaming).' );
@@ -869,18 +1213,15 @@ function wpbn_ajax_init_import() {
     // ── Decrypt wp-config.php.enc if present ──────────────────────────────────
     $wpc_enc = WPBN_ROOT . '/wp-config.php.enc';
     if ( file_exists( $wpc_enc ) && $enc_password !== '' && extension_loaded( 'openssl' ) ) {
-        $wpc_content = @file_get_contents( $wpc_enc );
-        if ( $wpc_content !== false && strlen( $wpc_content ) > 16 ) {
-            $wpc_key   = hash( 'sha256', $enc_password, true );
-            $wpc_plain = openssl_decrypt( substr( $wpc_content, 16 ), 'AES-256-CBC', $wpc_key, OPENSSL_RAW_DATA, substr( $wpc_content, 0, 16 ) );
-            unset( $wpc_content );
-            if ( $wpc_plain !== false ) {
-                file_put_contents( WPBN_ROOT . '/wp-config.php', $wpc_plain );
-                unset( $wpc_plain );
-                @unlink( $wpc_enc );
-                wpbn_log( 'wp-config.php decrypted successfully.' );
-            }
+        $wpc_err   = '';
+        $wpc_plain = wpbn_crypto_decrypt_string( (string) @file_get_contents( $wpc_enc ), $enc_password, $wpc_err );
+        if ( $wpc_plain === false ) {
+            wpbn_json( array( 'ok' => false, 'error' => 'wp-config.php: ' . wpbn_crypto_error_message( $wpc_err ) ) );
         }
+        file_put_contents( WPBN_ROOT . '/wp-config.php', $wpc_plain );
+        unset( $wpc_plain );
+        @unlink( $wpc_enc );
+        wpbn_log( 'wp-config.php decrypted successfully.' );
     }
 
     if ( ! file_exists( $db_sql_file ) ) {
@@ -998,6 +1339,59 @@ function wpbn_ajax_cleanup() {
     wpbn_json( array( 'ok' => true ) );
 }
 
+// ── AJAX: decrypt_config (files-only archives) ───────────────────────────────
+// A full restore decrypts wp-config.php.enc during init_import. A files-only archive has
+// no database step, so the finish screen calls this instead.
+function wpbn_archive_has_db() {
+    $m = wpbn_manifest();
+    $f = basename( (string) ( $m['db_file'] ?? 'database.sql' ) );
+    return file_exists( WPBN_ROOT . '/database.sql' )
+        || file_exists( WPBN_ROOT . '/database.sql.enc' )
+        || ( $f !== '' && file_exists( WPBN_ROOT . '/' . $f ) );
+}
+
+function wpbn_ajax_decrypt_config() {
+    $enc = WPBN_ROOT . '/wp-config.php.enc';
+    $dst = WPBN_ROOT . '/wp-config.php';
+    if ( ! file_exists( $enc ) ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'wp-config.php.enc not found.' ) );
+    }
+    if ( wpbn_archive_has_db() ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'This backup includes a database. wp-config.php is restored during installation.' ) );
+    }
+    if ( ! extension_loaded( 'openssl' ) ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'The OpenSSL PHP extension is required to decrypt wp-config.php.' ) );
+    }
+    $pass = (string) ( $_POST['enc_password'] ?? '' );
+    if ( $pass === '' ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'Enter the encryption password.' ) );
+    }
+    $exists = file_exists( $dst );
+    if ( $exists && empty( $_POST['replace'] ) ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'wp-config.php already exists. Choose "Replace" to overwrite it.' ) );
+    }
+    $err   = '';
+    $plain = wpbn_crypto_decrypt_string( (string) @file_get_contents( $enc ), $pass, $err );
+    if ( $plain === false ) {
+        wpbn_json( array( 'ok' => false, 'error' => 'wp-config.php: ' . wpbn_crypto_error_message( $err ) ) );
+    }
+    // Write next to the target first, so a failed write never leaves a truncated wp-config.php.
+    $tmp = $dst . '.wpbn-tmp';
+    if ( @file_put_contents( $tmp, $plain ) !== strlen( $plain ) ) {
+        @unlink( $tmp );
+        wpbn_json( array( 'ok' => false, 'error' => 'Could not write wp-config.php. Check directory permissions.' ) );
+    }
+    unset( $plain );
+    if ( $exists ) @unlink( $dst );
+    if ( ! @rename( $tmp, $dst ) ) {
+        @unlink( $tmp );
+        wpbn_json( array( 'ok' => false, 'error' => 'Could not write wp-config.php. Check directory permissions.' ) );
+    }
+    @unlink( $enc );
+    wpbn_log( 'wp-config.php decrypted (files-only archive' . ( $exists ? ', replaced the existing file' : '' ) . ').' );
+    wpbn_json( array( 'ok' => true, 'replaced' => $exists ) );
+}
+
 // ── AJAX: test_db ─────────────────────────────────────────────────────────────
 function wpbn_ajax_test_db() {
     $host = trim( $_POST['db_host'] ?? '' );
@@ -1059,6 +1453,7 @@ if ( $action === 'init_import'  ) wpbn_ajax_init_import();
 if ( $action === 'import_chunk' ) wpbn_ajax_import_chunk();
 if ( $action === 'do_replace'   ) wpbn_ajax_do_replace();
 if ( $action === 'cleanup'      ) wpbn_ajax_cleanup();
+if ( $action === 'decrypt_config' ) wpbn_ajax_decrypt_config();
 if ( $action === 'test_db'      ) wpbn_ajax_test_db();
 if ( $action === 'view_log'     ) wpbn_ajax_view_log();
 
@@ -1078,6 +1473,10 @@ $db_sql_file     = WPBN_ROOT . '/' . $manifest_db;
 $manifest_old_url = rtrim( $manifest['site_url'] ?? $manifest['original_site_url'] ?? '', '/' );
 $is_encrypted    = ! empty( $manifest['encrypted'] );
 $manifest_db_f   = $manifest['db_file'] ?? 'database.sql';
+// Files-only archive: extraction is done and there is no database to import.
+$files_only      = $manifest_exists && ! $needs_extract && ! wpbn_archive_has_db();
+$wpc_enc_exists  = file_exists( WPBN_ROOT . '/wp-config.php.enc' );
+$wpc_exists      = file_exists( WPBN_ROOT . '/wp-config.php' );
 $auto_proto      = ( ( ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ) || ( ( $_SERVER['SERVER_PORT'] ?? 80 ) == 443 ) ) ? 'https' : 'http';
 $auto_new_url    = $auto_proto . '://' . preg_replace( '/[^a-zA-Z0-9\-\.\:]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost' );
 $db_sql_size_hr  = file_exists( $db_sql_file ) ? round( filesize( $db_sql_file ) / 1048576, 1 ) . ' MB' : '—';
@@ -1090,69 +1489,78 @@ $zip_size_hr     = $zip_exists ? round( filesize( WPBN_ZIP_PATH ) / 1048576, 1 )
 <title>Nota Backup — Installer</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1d2327;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:30px 16px}
-.card{background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.1);width:100%;max-width:660px;margin-top:20px;overflow:hidden}
-.card-header{background:linear-gradient(135deg,#1a6098 0%,#2271b1 100%);padding:22px 32px 18px}
-.card-header h1{font-size:1.3rem;color:#fff;margin-bottom:2px;display:flex;align-items:center;gap:8px}
-.card-header .sub{color:rgba(255,255,255,.78);font-size:.84rem}
-.card-body{padding:28px 32px 32px}
-.notice{padding:11px 15px;border-radius:7px;margin-bottom:14px;font-size:.87rem;line-height:1.6}
-.notice.error{background:#fce8e8;border-left:4px solid #d63638;color:#6b0000}
-.notice.success{background:#edfaef;border-left:4px solid #00a32a;color:#004708}
-.notice.warning{background:#fff8e5;border-left:4px solid #dba617;color:#5c3d02}
-.notice.info{background:#f0f6fc;border-left:4px solid #2271b1;color:#0a3d62}
-table.info{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:14px;border-radius:7px;overflow:hidden;border:1px solid #f0f0f1}
-table.info td{padding:7px 12px;border-bottom:1px solid #f0f0f1}
+:root{--ink:#13203B;--canvas:#F2F4F7;--line:#E3E7EE;--line2:#D3D9E3;--text:#1B2333;--muted:#5E6B80;--faint:#8B96A8;--accent:#3355E0;--accent2:#2742B8;--accentsoft:#EDF1FD;--ok:#1E9E6A;--oksoft:#E6F5EE;--bad:#D2403A;--badsoft:#FCECEB;--warn:#B97C0C;--warnsoft:#FBF3E1}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;background:var(--canvas);color:var(--text);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:36px 16px;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.86em;background:var(--canvas);padding:1px 5px;border-radius:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(19,32,59,.08);width:100%;max-width:680px;overflow:hidden}
+.card-header{background:var(--ink);padding:22px 30px 20px;display:flex;align-items:center;gap:14px}
+.card-header .wpbn-logo{flex-shrink:0;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.card-header h1{font-size:19px;font-weight:650;letter-spacing:-.01em;color:#fff;margin-bottom:2px}
+.card-header .sub{color:#AEB9CF;font-size:13px}
+.card-body{padding:26px 30px 30px}
+.notice{display:block;padding:11px 14px;border-radius:7px;margin-bottom:14px;font-size:13.5px;line-height:1.6;border:0}
+.notice.error{background:var(--badsoft);color:#7D211D}
+.notice.success{background:var(--oksoft);color:#155D40}
+.notice.warning{background:var(--warnsoft);color:#6B4A07}
+.notice.info{background:var(--accentsoft);color:#22357F}
+table.info{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;border-spacing:0}
+table.info td{padding:9px 14px;border-bottom:1px solid var(--line)}
 table.info tr:last-child td{border-bottom:none}
-table.info td:first-child{color:#646970;width:36%;font-weight:500;background:#fafafa}
-label{display:block;font-size:.87rem;font-weight:600;margin-bottom:4px;margin-top:10px}
-input[type=text],input[type=password],input[type=url]{width:100%;padding:9px 12px;border:1px solid #8c8f94;border-radius:6px;font-size:.93rem}
-input:focus{outline:none;border-color:#2271b1;box-shadow:0 0 0 2px rgba(34,113,177,.15)}
+table.info td:first-child{color:var(--muted);width:36%;font-weight:400;background:#FAFBFC}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;margin-top:12px;color:var(--text)}
+input[type=text],input[type=password],input[type=url]{width:100%;padding:9px 12px;min-height:40px;border:1px solid var(--line2);border-radius:7px;font-size:14px;color:var(--text);background:#fff}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(51,85,224,.15)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);margin-right:6px;vertical-align:-2px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
-hr{border:none;border-top:1px solid #f0f0f1;margin:16px 0}
-.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;background:#2271b1;color:#fff;border:none;border-radius:7px;font-size:.93rem;font-weight:600;cursor:pointer;margin-top:14px}
-.btn:hover{background:#135e96}
-.btn:disabled{background:#a7aebc;cursor:not-allowed}
-.btn.danger{background:#d63638} .btn.danger:hover{background:#b32d2e}
-.btn.success{background:#00a32a} .btn.success:hover{background:#007a1f}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--accent);color:#fff;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:16px;font-family:inherit;line-height:1.3}
+.btn:hover{background:var(--accent2)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{background:#A9B5E6;cursor:not-allowed}
+.btn.danger{background:var(--bad)} .btn.danger:hover{background:#B4322D}
+.btn.success{background:var(--accent)} .btn.success:hover{background:var(--accent2)}
+.btn-secondary{background:#fff;color:var(--text);border-color:var(--line2)} .btn-secondary:hover{background:#fff;border-color:var(--faint)}
 .wpbn-steps{display:flex;align-items:flex-start;margin-bottom:24px}
-.wpbn-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
-.wpbn-step-num{width:30px;height:30px;border-radius:50%;background:#e2e5e9;color:#9ca3af;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .3s,color .3s}
-.wpbn-step.active .wpbn-step-num{background:#2271b1;color:#fff;box-shadow:0 0 0 3px rgba(34,113,177,.18)}
-.wpbn-step.done .wpbn-step-num{background:#00a32a;color:#fff}
-.wpbn-step-label{font-size:.71rem;color:#9ca3af;text-align:center;font-weight:500;white-space:nowrap}
-.wpbn-step.active .wpbn-step-label{color:#2271b1;font-weight:700}
-.wpbn-step.done .wpbn-step-label{color:#00a32a;font-weight:600}
-.wpbn-step-line{flex:1;height:2px;background:#e2e5e9;margin-top:14px;flex-shrink:1;transition:background .3s}
-.wpbn-step-line.done{background:#00a32a}
+.wpbn-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
+.wpbn-step-num{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid var(--line2);color:var(--faint);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .3s,color .3s,border-color .3s}
+.wpbn-step.active .wpbn-step-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px rgba(51,85,224,.15)}
+.wpbn-step.done .wpbn-step-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.wpbn-step-label{font-size:12px;color:var(--faint);text-align:center;font-weight:500;white-space:nowrap}
+.wpbn-step.active .wpbn-step-label{color:var(--accent);font-weight:650}
+.wpbn-step.done .wpbn-step-label{color:var(--ok);font-weight:600}
+.wpbn-step-line{flex:1;height:2px;background:var(--line);margin-top:14px;flex-shrink:1;transition:background .3s}
+.wpbn-step-line.done{background:var(--ok)}
 #progress-wrap{display:none;margin-top:20px}
-.prog-phase-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
-.prog-phase-label{font-size:.85rem;font-weight:600;color:#2271b1}
-.prog-pct{font-size:.83rem;color:#646970;font-weight:600}
-.prog-bar-outer{background:#e2e5e9;border-radius:8px;height:20px;overflow:hidden;margin-bottom:8px}
-.prog-bar-inner{background:linear-gradient(90deg,#2271b1,#38a8d8);height:100%;border-radius:8px;transition:width .3s ease;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.73rem;font-weight:700;min-width:34px}
-.prog-status{font-size:.83rem;color:#646970;min-height:20px}
-.err-list{background:#fff8f8;border:1px solid #fcc;border-radius:6px;padding:10px;font-size:.78rem;font-family:monospace;max-height:160px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+.prog-phase-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-phase-label{font-size:13.5px;font-weight:650;color:var(--text)}
+.prog-pct{font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.prog-bar-outer{background:var(--canvas);border-radius:6px;height:12px;overflow:hidden;margin-bottom:8px}
+.prog-bar-inner{background:var(--accent);height:100%;border-radius:6px;transition:width .3s ease;color:transparent;font-size:0;min-width:12px}
+.prog-status{font-size:13px;color:var(--muted);min-height:20px}
+.err-list{background:#FAFBFC;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;font-family:ui-monospace,Consolas,monospace;max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;margin-top:8px;color:var(--text)}
 #result-box{display:none}
-.next{background:#f8f8f8;border-radius:8px;padding:14px 18px;font-size:.86rem;line-height:2;margin:14px 0}
+.next{background:var(--canvas);border-radius:10px;padding:14px 18px;font-size:13.5px;line-height:1.9;margin:14px 0}
 #extract-wrap{margin-top:8px}
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
 @keyframes spin{to{transform:rotate(360deg)}}
-.wpbn-preflight{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;background:#f8f9fa;border-radius:7px;margin-bottom:18px;font-size:.79rem;border:1px solid #e5e7eb}
-.wpbn-pf-item{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
-.wpbn-pf-item.ok{background:#edfaef;color:#004708}
-.wpbn-pf-item.fail{background:#fce8e8;color:#6b0000;cursor:help}
-.wpbn-pf-warn{color:#5c3d02;font-weight:600;font-size:.8rem}
-.wpbn-preflight.has-error{background:#fff8e5;border-color:#dba617}
-.btn-secondary{background:#475569} .btn-secondary:hover{background:#334155}
-@media(max-width:480px){.card-body,.card-header{padding-left:18px;padding-right:18px}.row{grid-template-columns:1fr}.wpbn-step-label{font-size:.63rem}}
-</style>
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}
+.wpbn-preflight{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0;background:transparent;margin-bottom:20px;font-size:12.5px;border:0}
+.wpbn-pf-item{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+.wpbn-pf-item.ok{background:var(--oksoft);color:var(--ok)}
+.wpbn-pf-item.fail{background:var(--badsoft);color:var(--bad);cursor:help}
+.wpbn-pf-warn{color:var(--warn);font-weight:600;font-size:12.5px}
+.wpbn-preflight.has-error{background:transparent}
+@media(max-width:480px){.card-body,.card-header{padding-left:18px;padding-right:18px}.row{grid-template-columns:1fr}.wpbn-step-label{font-size:11px}}</style>
 </head>
 <body>
 <div class="card">
 <div class="card-header">
- <h1>&#x1F504; Nota Backup Installer</h1>
+ <svg class="wpbn-logo" width="42" height="42" viewBox="0 0 40 40" role="img" aria-label="nota"><rect width="40" height="40" rx="9" fill="#4B1E96"/><text x="5" y="24.5" textLength="24.5" lengthAdjust="spacingAndGlyphs" fill="#fff" font-family="Segoe UI,system-ui,-apple-system,Arial,sans-serif" font-weight="800" font-size="12.5">nota</text><rect x="30.8" y="20" width="4.2" height="4.2" rx="1" fill="#E5577A"/></svg>
+ <div>
+ <h1>Nota Backup Installer</h1>
  <p class="sub">Migration wizard &mdash; upload installer + ZIP to new server, then run</p>
+ </div>
 </div>
 <div class="card-body">
 
@@ -1220,6 +1628,45 @@ $pf_has_error = (bool) array_filter( $pf_checks, function( $c ) { return ! $c[1]
   <div class="notice info"><span class="spinner" style="border-color:#2271b1;border-top-color:transparent"></span> &nbsp;Extracting&hellip; <strong id="extract-pct">0%</strong> <span id="extract-count"></span> &mdash; keep this tab open.</div>
  </div>
  <div id="extract-error" style="display:none"></div>
+</div>
+
+<?php elseif ( $files_only ): ?>
+
+<div id="files-only-wrap">
+ <div class="notice success">&#x2705; <strong>Files restored.</strong> This backup contains files only &mdash; there is no database to import.</div>
+
+ <?php if ( $wpc_enc_exists ): ?>
+ <div id="wpc-wrap">
+  <hr>
+  <?php if ( $wpc_exists ): ?>
+  <div class="notice info">&#x1F512; The backup's <code>wp-config.php</code> is encrypted. This server already has a <code>wp-config.php</code>. Keep it unless you need the one from the backup &mdash; it holds the original site's database credentials.</div>
+  <label style="font-weight:400"><input type="radio" name="wpc_mode" value="keep" checked> Keep the current <code>wp-config.php</code></label>
+  <label style="font-weight:400;margin-top:4px"><input type="radio" name="wpc_mode" value="replace"> Replace it with the one from the backup</label>
+  <?php else: ?>
+  <div class="notice warning">&#x1F512; The backup's <code>wp-config.php</code> is encrypted and there is no <code>wp-config.php</code> here. WordPress will not run until it is restored &mdash; enter the backup password to decrypt it.</div>
+  <?php endif; ?>
+  <div id="wpc-pass-wrap"<?php echo $wpc_exists ? ' style="display:none"' : ''; ?>>
+   <label>Encryption Password <span style="color:#d63638">*</span></label>
+   <input type="password" id="wpc-password" autocomplete="off" placeholder="Enter backup encryption password">
+   <button type="button" class="btn" id="wpc-decrypt-btn">&#x1F513; Decrypt wp-config.php</button>
+  </div>
+  <div id="wpc-result" style="display:none;margin-top:12px"></div>
+ </div>
+ <?php endif; ?>
+
+ <div class="next">
+  <strong>Next steps:</strong><br>
+  1. <a href="./" target="_blank">Visit your site</a> and check that everything works<br>
+  2. Delete installer files using the button below
+ </div>
+ <label style="font-weight:400;margin-top:10px">
+  <input type="checkbox" id="del-zip-check" checked> Also delete the backup file (<?php echo wpbn_esc( WPBN_ZIP_FILE ); ?>)
+ </label>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+  <button class="btn danger" id="cleanup-btn" style="margin-top:0" data-wpc-pending="<?php echo ( $wpc_enc_exists && ! $wpc_exists ) ? '1' : '0'; ?>">&#x1F5D1; Delete Installer Files &amp; Finish</button>
+  <button type="button" class="btn btn-secondary" id="view-log-btn" style="margin-top:0;padding:8px 16px;font-size:.83rem">&#x1F4CB; View Log</button>
+ </div>
+ <div id="log-content" class="err-list" style="display:none;margin-top:10px"></div>
 </div>
 
 <?php else: ?>
@@ -1604,11 +2051,48 @@ $pf_has_error = (bool) array_filter( $pf_checks, function( $c ) { return ! $c[1]
     });
   }
 
+  // ── Files-only finish screen ────────────────────────────────────────────────
+  if (document.getElementById('files-only-wrap')) {
+    for (var si = 1; si <= 4; si++) {
+      var st = document.getElementById('wpbn-step-' + si); if (st) { st.className = 'wpbn-step done'; st.querySelector('.wpbn-step-num').textContent = '\u2713'; }
+      var sl = document.getElementById('wpbn-stepline-' + si); if (sl) sl.className = 'wpbn-step-line done';
+    }
+    var wpcModes = document.querySelectorAll('input[name="wpc_mode"]');
+    for (var mi = 0; mi < wpcModes.length; mi++) {
+      wpcModes[mi].addEventListener('change', function() {
+        document.getElementById('wpc-pass-wrap').style.display = this.value === 'replace' ? 'block' : 'none';
+      });
+    }
+    var wpcBtn = document.getElementById('wpc-decrypt-btn');
+    if (wpcBtn) {
+      wpcBtn.addEventListener('click', function() {
+        var res = document.getElementById('wpc-result');
+        var pass = document.getElementById('wpc-password').value;
+        var rep = document.querySelector('input[name="wpc_mode"]:checked');
+        if (!pass) { res.className = 'notice error'; res.textContent = '\u274C Enter the encryption password.'; res.style.display = 'block'; return; }
+        wpcBtn.disabled = true;
+        res.className = 'notice info'; res.textContent = 'Decrypting\u2026'; res.style.display = 'block';
+        post({ action: 'decrypt_config', enc_password: pass, replace: (rep && rep.value === 'replace') ? '1' : '0' }, function(r) {
+          if (!r.ok) { wpcBtn.disabled = false; res.className = 'notice error'; res.textContent = '\u274C ' + r.error; return; }
+          res.className = 'notice success';
+          res.textContent = '\u2705 wp-config.php restored from the backup' + (r.replaced ? ' (the previous file was replaced).' : '.');
+          document.getElementById('wpc-pass-wrap').style.display = 'none';
+          for (var mj = 0; mj < wpcModes.length; mj++) wpcModes[mj].disabled = true;
+          var cb = document.getElementById('cleanup-btn'); if (cb) cb.setAttribute('data-wpc-pending', '0');
+        }, function(err) {
+          wpcBtn.disabled = false; res.className = 'notice error'; res.textContent = '\u274C Connection error: ' + err;
+        });
+      });
+    }
+  }
+
   var cleanupBtn = document.getElementById('cleanup-btn');
   if (cleanupBtn) {
     cleanupBtn.addEventListener('click', function() {
+      if (cleanupBtn.getAttribute('data-wpc-pending') === '1' && !confirm('wp-config.php has not been restored yet, so WordPress will not run. Finish anyway?')) return;
       if (!confirm('Delete installer and all installation files?')) return;
-      var newUrl = document.getElementById('f_new_url') ? document.getElementById('f_new_url').value.replace(/\/$/, '') : location.origin;
+      // Files-only screen has no URL field: go to the folder the installer runs in.
+      var newUrl = document.getElementById('f_new_url') ? document.getElementById('f_new_url').value.replace(/\/$/, '') : self_url.replace(/\/[^\/]*$/, '');
       var delZip = document.getElementById('del-zip-check') ? (document.getElementById('del-zip-check').checked ? '1' : '0') : '0';
       post({ action: 'cleanup', del_zip: delZip }, function() {
         location.href = newUrl + '/wp-admin/';

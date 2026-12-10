@@ -44,6 +44,14 @@ class WPBN_Backup {
             ? $args['backup_type']
             : 'full';
 
+        // Fail closed: if encryption is enabled but the password cannot be resolved
+        // (OpenSSL missing, WordPress salts changed, stored value corrupt), refuse to
+        // run instead of silently producing an unencrypted backup.
+        $enc_password = self::resolve_encryption_password();
+        if ( WPBN_Settings::get( 'encryption_enabled' ) === '1' && $enc_password === '' ) {
+            return array( 'success' => false, 'error' => self::encryption_unavailable_message() );
+        }
+
         if ( ! file_exists( WPBN_BACKUP_DIR ) ) {
             wp_mkdir_p( WPBN_BACKUP_DIR );
         }
@@ -79,21 +87,27 @@ class WPBN_Backup {
             return array( 'success' => false, 'error' => 'Failed to write manifest file. Check backup directory permissions.' );
         }
 
-        // Encryption — handle before ZIP creation so finalize never needs to open the ZIP
-        $enc_password = self::resolve_encryption_password();
-        if ( $backup_type !== 'files_only' && $enc_password !== '' && extension_loaded( 'openssl' ) ) {
-            $sql_plain = file_get_contents( $tmp_dir . '/database.sql' );
-            $key = hash( 'sha256', $enc_password, true );
-            $iv  = random_bytes( 16 );
-            $enc = openssl_encrypt( $sql_plain, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
-            if ( file_put_contents( $tmp_dir . '/database.sql.enc', $iv . $enc ) === false ) {
+        // Encryption — handle before ZIP creation so finalize never needs to open the ZIP.
+        // $enc_password was resolved (and validated) at the top of step_init().
+        if ( $enc_password !== '' && $backup_type === 'files_only' ) {
+            // No database to encrypt, but wp-config.php is still encrypted in
+            // step_zip_files() — record it so restore tools know to ask for the password.
+            $manifest['encrypted_files']   = array( 'wp-config.php' );
+            $manifest['encryption_format'] = 2; // informational — every encrypted file carries its own header
+            if ( file_put_contents( $tmp_dir . '/wpbn-manifest.json', json_encode( $manifest, JSON_PRETTY_PRINT ) ) === false ) {
+                return array( 'success' => false, 'error' => 'Failed to update manifest after encryption. Check backup directory permissions.' );
+            }
+        }
+        if ( $backup_type !== 'files_only' && $enc_password !== '' ) {
+            // Format v2 (PBKDF2 + HMAC), streamed — the dump is never loaded into memory whole.
+            if ( ! wpbn_crypto_encrypt_file( $tmp_dir . '/database.sql', $tmp_dir . '/database.sql.enc', $enc_password ) ) {
                 return array( 'success' => false, 'error' => 'Failed to write encrypted database file. Check backup directory permissions.' );
             }
             wp_delete_file( $tmp_dir . '/database.sql' );
-            unset( $sql_plain );
-            $manifest['encrypted']       = true;
-            $manifest['db_file']         = 'database.sql.enc';
-            $manifest['encrypted_files'] = array( 'wp-config.php' );
+            $manifest['encrypted']         = true;
+            $manifest['db_file']           = 'database.sql.enc';
+            $manifest['encrypted_files']   = array( 'wp-config.php' );
+            $manifest['encryption_format'] = 2;
             if ( file_put_contents( $tmp_dir . '/wpbn-manifest.json', json_encode( $manifest, JSON_PRETTY_PRINT ) ) === false ) {
                 return array( 'success' => false, 'error' => 'Failed to update manifest after encryption. Check backup directory permissions.' );
             }
@@ -172,6 +186,7 @@ class WPBN_Backup {
             'exclude_paths'    => $exclude,
             'notes'       => $args['notes'],
             'backup_type' => $backup_type,
+            'encrypt'          => ( $enc_password !== '' ), // decided once; step_zip_files() must match the manifest
             'start_time'       => microtime( true ),
             'pending_db_logs'  => $pending_db_logs,
             'live_logs'        => $live_logs,
@@ -264,6 +279,12 @@ class WPBN_Backup {
         $batch_end  = min( $offset + $files_per_req, $total );
         $batch_bytes = 0; // Track bytes added in this batch for memory safety
 
+        // Whether wp-config.php must be encrypted — decided once in step_init().
+        // States started before this field existed fall back to the live setting.
+        $encrypt_this_backup = isset( $state['encrypt'] )
+            ? (bool) $state['encrypt']
+            : ( WPBN_Settings::get( 'encryption_enabled' ) === '1' );
+
         while ( $offset < $batch_end ) {
             // Memory safety: break early if approaching memory limit
             if ( $mem_ceiling > 0 && memory_get_usage( true ) >= $mem_ceiling ) {
@@ -279,34 +300,35 @@ class WPBN_Backup {
                 continue;
             }
 
-            $relative  = ltrim( str_replace( $base_path, '', $real_path ), '/' );
+            $relative  = self::relative_path( $real_path );
             $file_size = @filesize( $real_path );
             $ext       = strtolower( pathinfo( $real_path, PATHINFO_EXTENSION ) );
             $use_store = in_array( $ext, $store_exts, true );
 
-            // Encrypt wp-config.php if encryption is active for this backup
-            if ( $relative === 'wp-config.php' && extension_loaded( 'openssl' ) ) {
+            // Encrypt wp-config.php if encryption is active for this backup.
+            if ( $relative === 'wp-config.php' && $encrypt_this_backup ) {
                 $enc_pwd = self::resolve_encryption_password();
-                if ( $enc_pwd !== '' ) {
-                    $plain = @file_get_contents( $real_path );
-                    if ( $plain !== false ) {
-                        $key = hash( 'sha256', $enc_pwd, true );
-                        $iv  = random_bytes( 16 );
-                        $enc = openssl_encrypt( $plain, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
-                        unset( $plain );
-                        if ( $enc !== false ) {
-                            $zip->addFromString( 'wp-config.php.enc', $iv . $enc );
-                            $added++;
-                            $batch_bytes += 16 + strlen( $enc );
-                        } else {
-                            $skipped++;
-                        }
+                if ( $enc_pwd === '' ) {
+                    // Never fall through to storing wp-config.php in plain text.
+                    $zip->close();
+                    return array( 'success' => false, 'error' => self::encryption_unavailable_message() );
+                }
+                $plain = @file_get_contents( $real_path );
+                if ( $plain !== false ) {
+                    $enc = wpbn_crypto_encrypt_string( $plain, $enc_pwd );
+                    unset( $plain );
+                    if ( $enc !== false ) {
+                        $zip->addFromString( 'wp-config.php.enc', $enc );
+                        $added++;
+                        $batch_bytes += strlen( $enc );
                     } else {
                         $skipped++;
                     }
-                    if ( $added >= 1 && $batch_bytes >= $chunk_bytes ) break;
-                    continue;
+                } else {
+                    $skipped++;
                 }
+                if ( $added >= 1 && $batch_bytes >= $chunk_bytes ) break;
+                continue;
             }
 
             if ( $file_size !== false && $file_size > 0 && $file_size < $str_limit ) {
@@ -531,6 +553,35 @@ class WPBN_Backup {
     // HELPERS
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * Path form used only for comparisons. On Windows getRealPath() returns "\" while
+     * ABSPATH, WP_CONTENT_DIR and saved exclusions mix "/" and "\" — compare with forward
+     * slashes, case-insensitively. Other systems: unchanged apart from the trailing slash.
+     */
+    private static function cmp_path( string $p ): string {
+        if ( DIRECTORY_SEPARATOR === '\\' ) {
+            return strtolower( rtrim( str_replace( '\\', '/', $p ), '/' ) );
+        }
+        return rtrim( $p, '/' );
+    }
+
+    /**
+     * Archive-relative name (e.g. "wp-content/themes/x/style.css") for a path under ABSPATH.
+     * On Windows the absolute path uses "\" — without normalising, entries were stored as
+     * "\wp-config.php" (never matched for encryption, broken names when restored on Linux).
+     */
+    private static function relative_path( string $abs ): string {
+        if ( DIRECTORY_SEPARATOR === '\\' ) {
+            $abs  = str_replace( '\\', '/', $abs );
+            $base = rtrim( str_replace( '\\', '/', ABSPATH ), '/' );
+            if ( stripos( $abs, $base . '/' ) === 0 ) {
+                return substr( $abs, strlen( $base ) + 1 );
+            }
+            return ltrim( str_replace( $base, '', $abs ), '/' );
+        }
+        return ltrim( str_replace( rtrim( ABSPATH, '/' ), '', $abs ), '/' );
+    }
+
     private static function build_file_list( $base_path, array $exclude_paths = array() ) {
         $base_path     = rtrim( $base_path, '/' );
         $exclude_paths = array_map( function( $p ) { return rtrim( $p, '/' ); }, $exclude_paths );
@@ -544,6 +595,7 @@ class WPBN_Backup {
             }
         }
         $exclude_paths = array_merge( $exclude_paths, $cache_dirs );
+        $exclude_cmp   = array_values( array_filter( array_map( array( __CLASS__, 'cmp_path' ), $exclude_paths ), 'strlen' ) );
 
         $exclude_root_ini = WPBN_Settings::get( 'exclude_root_ini' ) === '1';
         $root_norm        = rtrim( str_replace( '\\', '/', $base_path ), '/' );
@@ -560,12 +612,18 @@ class WPBN_Backup {
         $list = array();
         foreach ( $iterator as $file ) {
             if ( ! $file->isFile() ) continue;
-            $real_path = $file->getRealPath();
+            // Logical path under the site root, not getRealPath(): a symlinked/junctioned folder
+            // (e.g. a plugin deployed elsewhere) resolves outside ABSPATH, so exclusions never
+            // matched and the archive stored absolute host paths instead of relative names.
+            $real_path = $file->getPathname();
             if ( ! $real_path ) continue;
 
-            $skip = false;
-            foreach ( $exclude_paths as $excl ) {
-                if ( strpos( $real_path, $excl ) === 0 ) { $skip = true; break; }
+            $skip     = false;
+            $real_cmp = self::cmp_path( $real_path );
+            foreach ( $exclude_cmp as $excl ) {
+                // Match the directory itself or its contents only — never a sibling
+                // with a shared name prefix (e.g. "cache" must not match "cache-images").
+                if ( $real_cmp === $excl || strpos( $real_cmp, $excl . '/' ) === 0 ) { $skip = true; break; }
             }
             if ( $skip ) continue;
 
@@ -699,6 +757,19 @@ class WPBN_Backup {
         return array( 'success' => true, 'filename' => $filename, 'content' => $content );
     }
 
+    /**
+     * Error shown when encryption is enabled but the stored password cannot be decrypted.
+     */
+    private static function encryption_unavailable_message(): string {
+        if ( ! extension_loaded( 'openssl' ) ) {
+            return __( 'Encryption is enabled, but the OpenSSL PHP extension is not available. The backup was stopped so it is not saved unencrypted. Enable OpenSSL or turn off encryption in Settings.', 'nota-backup-restore' );
+        }
+        if ( ! WPBN_Settings::get( 'encryption_password' ) ) {
+            return __( 'Encryption is enabled, but no encryption password is set. The backup was stopped so it is not saved unencrypted. Set a password or turn off encryption in Settings.', 'nota-backup-restore' );
+        }
+        return __( 'Encryption is enabled, but the saved encryption password could not be read (for example, the WordPress security keys in wp-config.php changed). The backup was stopped so it is not saved unencrypted. Enter the password again in Settings.', 'nota-backup-restore' );
+    }
+
     private static function resolve_encryption_password(): string {
         if ( WPBN_Settings::get( 'encryption_enabled' ) !== '1' ) {
             return '';
@@ -713,7 +784,14 @@ class WPBN_Backup {
         $enc = substr( $raw, 16 );
         $key = substr( hash( 'sha256', AUTH_KEY . SECURE_AUTH_KEY, true ), 0, 32 );
         $dec = openssl_decrypt( $enc, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv );
-        return ( $dec !== false ) ? $dec : '';
+        // CBC has no integrity check: with changed security keys about 1 in 256 decryptions
+        // still "succeed" and return random bytes, and backups would be encrypted with a
+        // password nobody knows. Saved passwords are always printable text, so anything else
+        // means the stored value cannot be trusted (callers fail closed on '').
+        if ( $dec === false || $dec === '' || ! preg_match( '//u', $dec ) || preg_match( '/[\x00-\x1F\x7F]/', $dec ) ) {
+            return '';
+        }
+        return $dec;
     }
 
     public static function known_cache_dirs(): array {
@@ -745,9 +823,9 @@ class WPBN_Backup {
                     );
                     foreach ( $it as $f ) {
                         if ( ! $f->isFile() ) continue;
-                        $fp = rtrim( str_replace( '\\', '/', $f->getRealPath() ), '/' );
+                        $fp = rtrim( str_replace( '\\', '/', $f->getPathname() ), '/' );
                         if ( strpos( $fp, $backup_dir . '/' ) === 0 ) continue;
-                        $list[] = $f->getRealPath();
+                        $list[] = $f->getPathname();
                     }
                 } catch ( Exception $e ) {
                     // skip unreadable directories

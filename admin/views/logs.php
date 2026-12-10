@@ -31,24 +31,24 @@ if ( ! empty( $wpbn_backup_ids_with_logs ) ) {
 $wpbn_system_logs = WPBN_Logger::get_system_logs( 100 );
 
 $wpbn_level_badge = array(
-    'info'    => '<span class="badge bg-secondary">info</span>',
-    'warning' => '<span class="badge bg-warning text-dark">warning</span>',
-    'error'   => '<span class="badge bg-danger">error</span>',
+    'info'    => '<span class="wpbn-status is-off">info</span>',
+    'warning' => '<span class="wpbn-status is-warn">warning</span>',
+    'error'   => '<span class="wpbn-status is-bad">error</span>',
 );
+WPBN_UI::sprite();
 ?>
 <div class="wrap wpbn-wrap">
-
- <div class="wpbn-page-header">
-  <div class="wpbn-logo-icon"><span class="dashicons dashicons-list-view" style="line-height:1.2;"></span></div>
-  <div>
-   <h1><?php esc_html_e( 'Activity Logs', 'nota-backup-restore' ); ?></h1>
-   <div class="wpbn-subtitle"><?php esc_html_e( 'Per-backup log entries for debugging and audit', 'nota-backup-restore' ); ?></div>
-  </div>
- </div>
+<?php
+WPBN_UI::header( array(
+    'active'   => 'logs',
+    'title'    => __( 'Activity Logs', 'nota-backup-restore' ),
+    'subtitle' => esc_html__( 'Per-backup log entries for debugging and audit', 'nota-backup-restore' ),
+) );
+?>
 
  <!-- Retention setting -->
- <div class="card mb-4">
-  <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+ <div class="card" style="margin-bottom:18px;">
+  <div class="card-body d-flex align-items-center gap-3 flex-wrap" style="padding:14px 18px;">
    <label class="fw-semibold mb-0" for="wpbn-log-retention">
     <?php esc_html_e( 'Keep logs for last', 'nota-backup-restore' ); ?>
    </label>
@@ -64,16 +64,16 @@ $wpbn_level_badge = array(
 
  <?php if ( empty( $wpbn_backups ) && empty( $wpbn_system_logs ) ): ?>
  <div class="card">
-  <div class="card-body text-center py-5">
-   <p class="text-muted mb-0"><?php esc_html_e( 'No log entries yet. Run a backup to start collecting logs.', 'nota-backup-restore' ); ?></p>
+  <div class="card-body">
+   <p class="wpbn-empty"><?php esc_html_e( 'No log entries yet. Run a backup to start collecting logs.', 'nota-backup-restore' ); ?></p>
   </div>
  </div>
  <?php else: ?>
 
  <!-- Backup logs -->
  <?php if ( ! empty( $wpbn_backups ) ): ?>
- <div class="card mb-4">
-  <div class="card-header fw-semibold"><?php esc_html_e( 'Backup Logs', 'nota-backup-restore' ); ?></div>
+ <div class="card" style="margin-bottom:18px;">
+  <div class="card-header"><?php esc_html_e( 'Backup Logs', 'nota-backup-restore' ); ?></div>
   <div class="table-responsive">
    <table class="table table-hover mb-0">
     <thead class="table-light">
@@ -97,33 +97,33 @@ $wpbn_level_badge = array(
      <tr class="wpbn-log-toggle-row <?php echo $wpbn_has_err ? 'table-danger' : ( $wpbn_has_war ? 'table-warning' : '' ); ?>"
          data-target="<?php echo esc_attr( $wpbn_row_id ); ?>" style="cursor:pointer;">
       <td class="text-center">
-       <span class="dashicons dashicons-arrow-right-alt2 wpbn-log-arrow"></span>
+       <?php echo WPBN_UI::icon( 'chev', 'wpbn-log-arrow dashicons-arrow-right-alt2' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
       </td>
-      <td class="font-monospace small"><?php echo esc_html( $wpbn_b->filename ); ?></td>
+      <td class="wpbn-fname" style="font-weight:500;"><?php echo esc_html( $wpbn_b->filename ); ?></td>
       <td><?php echo esc_html( $wpbn_b->backup_type ); ?></td>
       <td>
        <?php if ( $wpbn_b->status === 'failed' ): ?>
-        <span class="badge bg-danger"><?php esc_html_e( 'Failed', 'nota-backup-restore' ); ?></span>
+        <span class="wpbn-status is-bad"><?php esc_html_e( 'Failed', 'nota-backup-restore' ); ?></span>
        <?php elseif ( $wpbn_b->status === 'complete' ): ?>
-        <span class="badge bg-success"><?php esc_html_e( 'Complete', 'nota-backup-restore' ); ?></span>
+        <span class="wpbn-status is-ok"><?php esc_html_e( 'Complete', 'nota-backup-restore' ); ?></span>
        <?php else: ?>
-        <span class="badge bg-secondary"><?php echo esc_html( $wpbn_b->status ); ?></span>
+        <span class="wpbn-status is-off"><?php echo esc_html( $wpbn_b->status ); ?></span>
        <?php endif; ?>
       </td>
       <td class="text-nowrap small"><?php echo esc_html( $wpbn_b->created_at ); ?></td>
       <td>
-       <span class="badge bg-secondary"><?php echo (int) $wpbn_summary['total']; ?></span>
+       <span class="wpbn-status is-off"><?php echo (int) $wpbn_summary['total']; ?></span>
        <?php if ( $wpbn_summary['warning'] > 0 ): ?>
-        <span class="badge bg-warning text-dark"><?php echo (int) $wpbn_summary['warning']; ?> <?php esc_html_e( 'warn', 'nota-backup-restore' ); ?></span>
+        <span class="wpbn-status is-warn"><?php echo (int) $wpbn_summary['warning']; ?> <?php esc_html_e( 'warn', 'nota-backup-restore' ); ?></span>
        <?php endif; ?>
        <?php if ( $wpbn_summary['error'] > 0 ): ?>
-        <span class="badge bg-danger"><?php echo (int) $wpbn_summary['error']; ?> <?php esc_html_e( 'err', 'nota-backup-restore' ); ?></span>
+        <span class="wpbn-status is-bad"><?php echo (int) $wpbn_summary['error']; ?> <?php esc_html_e( 'err', 'nota-backup-restore' ); ?></span>
        <?php endif; ?>
       </td>
      </tr>
      <tr id="<?php echo esc_attr( $wpbn_row_id ); ?>" style="display:none;">
       <td colspan="6" class="p-0">
-       <div class="wpbn-log-entries bg-light px-3 py-2 border-top">
+       <div class="wpbn-log-entries">
         <?php if ( empty( $wpbn_logs ) ): ?>
          <p class="text-muted small mb-0"><?php esc_html_e( 'No log entries.', 'nota-backup-restore' ); ?></p>
         <?php else: ?>
@@ -151,10 +151,10 @@ $wpbn_level_badge = array(
 
  <!-- System logs -->
  <?php if ( ! empty( $wpbn_system_logs ) ): ?>
- <div class="card mb-4">
-  <div class="card-header fw-semibold">
+ <div class="card">
+  <div class="card-header">
    <?php esc_html_e( 'System Logs', 'nota-backup-restore' ); ?>
-   <small class="text-muted ms-2"><?php esc_html_e( '(not tied to a specific backup)', 'nota-backup-restore' ); ?></small>
+   <small class="wpbn-panel-sub"><?php esc_html_e( '(not tied to a specific backup)', 'nota-backup-restore' ); ?></small>
   </div>
   <div class="table-responsive">
    <table class="table table-sm table-hover mb-0 font-monospace small">
@@ -180,4 +180,5 @@ $wpbn_level_badge = array(
  <?php endif; ?>
 
  <?php endif; ?>
+<?php WPBN_UI::footer(); ?>
 </div>

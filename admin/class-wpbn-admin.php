@@ -213,6 +213,7 @@ class WPBN_Admin {
         // silently fails (returns false) when the handle is not registered yet.
         if ( $hook === 'backup-nota_page_wp-backup-nota-history' || strpos( $hook, 'history' ) !== false ) {
             $history_js = '(function(){'
+                . 'function ic(n){return \'<svg class="wpbn-i" aria-hidden="true"><use href="#wpbn-i-\'+n+\'"></use></svg>\';}'
                 . 'document.querySelectorAll(".wpbn-register-btn").forEach(function(btn){'
                 . 'btn.addEventListener("click",function(){'
                 . 'var filename=btn.dataset.filename,filesize=btn.dataset.filesize,created=btn.dataset.created;'
@@ -225,11 +226,11 @@ class WPBN_Admin {
                 . 'var row=btn.closest("tr");row.className="";row.style.opacity="";'
                 . 'var dlUrl=wpbn.ajax_url+"?action=wpbn_download_backup&backup_id="+res.data.id+"&nonce="+wpbn.nonce;'
                 . 'var insUrl=wpbn.ajax_url+"?action=wpbn_download_installer&backup_id="+res.data.id+"&nonce="+wpbn.nonce;'
-                . 'btn.closest("td").innerHTML=\'<div class="wpbn-btn-dropdown"><button type="button" class="btn btn-sm btn-outline-secondary wpbn-dropdown-toggle">\'+wpbn.i18n.download+\' <span style="font-size:.7em;opacity:.7;">▾</span></button><div class="wpbn-dropdown-menu"><a href="\'+dlUrl+\'" class="wpbn-dropdown-item wpbn-download-btn">\'+wpbn.i18n.download_zip+\'</a><a href="\'+insUrl+\'" class="wpbn-dropdown-item wpbn-installer-btn">\'+wpbn.i18n.installer_php+\'</a></div></div>\';'
+                . 'btn.closest("td").innerHTML=\'<div class="wpbn-btn-dropdown"><button type="button" class="btn btn-sm btn-outline-secondary wpbn-dropdown-toggle">\'+ic("down")+\' \'+wpbn.i18n.download+\' \'+ic("chev")+\'</button><div class="wpbn-dropdown-menu"><a href="\'+dlUrl+\'" class="wpbn-dropdown-item wpbn-download-btn">\'+wpbn.i18n.download_zip+\'</a><a href="\'+insUrl+\'" class="wpbn-dropdown-item wpbn-installer-btn">\'+wpbn.i18n.installer_php+\'</a></div></div>\';'
                 . 'row.querySelector("td:first-child").textContent=res.data.id;'
-                . 'var statusTd=row.querySelectorAll("td")[5];if(statusTd)statusTd.innerHTML=\'<span class="badge wpbn-badge-success">\'+wpbn.i18n.status_completed+\'</span>\';'
-                . '}else{btn.disabled=false;btn.innerHTML=\'<span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:text-bottom;"></span> \'+wpbn.i18n.register;alert(wpbn.i18n.error_prefix+(res.data&&res.data.message?res.data.message:wpbn.i18n.unknown_error));}'
-                . '}).catch(function(){btn.disabled=false;btn.innerHTML=\'<span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:text-bottom;"></span> \'+wpbn.i18n.register;});'
+                . 'var statusTd=row.querySelectorAll("td")[5];if(statusTd)statusTd.innerHTML=\'<span class="wpbn-status is-ok">\'+wpbn.i18n.status_completed+\'</span>\';'
+                . '}else{btn.disabled=false;btn.innerHTML=ic("upload")+\' \'+wpbn.i18n.register;alert(wpbn.i18n.error_prefix+(res.data&&res.data.message?res.data.message:wpbn.i18n.unknown_error));}'
+                . '}).catch(function(){btn.disabled=false;btn.innerHTML=ic("upload")+\' \'+wpbn.i18n.register;});'
                 . '});});'
                 . '})();';
             wp_add_inline_script( 'wpbn-admin', $history_js );
@@ -285,6 +286,7 @@ class WPBN_Admin {
                 'backup_completed'   => __( '✅ Backup completed.', 'nota-backup-restore' ),
                 'confirm_delete'     => __( 'Are you sure you want to delete this backup? The file will be removed from the server but the record will remain in history.', 'nota-backup-restore' ),
                 'deleted_badge'      => __( '🗑 Deleted', 'nota-backup-restore' ),
+                'btn_delete'         => __( 'Delete', 'nota-backup-restore' ),
                 'col_filename'       => __( 'Filename', 'nota-backup-restore' ),
                 'col_size'           => __( 'Size', 'nota-backup-restore' ),
                 'col_status'         => __( 'Status', 'nota-backup-restore' ),
@@ -451,13 +453,13 @@ function wpbn_render_premium_gate( string $feature_name, string $description, st
      <?php else : ?>
      <div class="card-body" style="padding:40px 32px;text-align:center;">
      <?php endif; ?>
-      <div style="font-size:2.5rem;margin-bottom:12px;">&#x1F512;</div>
-      <h5 style="margin-bottom:8px;"><?php echo esc_html( $feature_name ); ?></h5>
+      <div style="width:48px;height:48px;border-radius:12px;background:#EDF1FD;color:#3355E0;display:grid;place-items:center;margin:0 auto 14px;"><?php echo WPBN_UI::icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+      <h5 style="margin-bottom:8px;font-weight:650;color:#13203B;"><?php echo esc_html( $feature_name ); ?></h5>
       <p class="text-muted" style="font-size:.9rem;max-width:480px;margin:0 auto 24px;"><?php echo esc_html( $description ); ?></p>
-      <a href="<?php echo esc_url( $upgrade_url ); ?>" class="button button-primary" target="_blank" rel="noopener" style="font-size:.95rem;padding:8px 28px;height:auto;line-height:1.6;">
+      <a href="<?php echo esc_url( $upgrade_url ); ?>" class="btn btn-primary" target="_blank" rel="noopener">
        <?php esc_html_e( 'Upgrade to Pro', 'nota-backup-restore' ); ?> &#x2192;
       </a>
-      <p style="margin-top:16px;font-size:.8rem;color:#1d2327;"><?php echo wp_kses_post( __( '14-day free trial &nbsp;&middot;&nbsp; No credit card required &nbsp;&mdash;&nbsp; All plans include all features', 'nota-backup-restore' ) ); ?></p>
+      <p style="margin-top:16px;font-size:12.5px;color:#5E6B80;"><?php echo wp_kses_post( __( '14-day free trial &nbsp;&middot;&nbsp; No credit card required &nbsp;&mdash;&nbsp; All plans include all features', 'nota-backup-restore' ) ); ?></p>
      </div>
     </div>
     <?php

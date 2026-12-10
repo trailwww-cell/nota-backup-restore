@@ -45,76 +45,37 @@ $failed     = count( array_filter( (array)$rows, function($r){ return $r->status
 $total_size = array_sum( array_map( function($r){
     return $r->status === 'complete' ? $r->filesize : 0;
 }, (array)$rows ) );
+
+WPBN_UI::sprite();
 ?>
 <div class="wrap wpbn-wrap">
-
- <div class="wpbn-page-header">
-  <div class="wpbn-logo-icon"><span class="dashicons dashicons-chart-bar" style="line-height:1.2;"></span></div>
-  <div>
-   <h1><?php esc_html_e( 'Backup History & Statistics', 'nota-backup-restore' ); ?></h1>
-   <div class="wpbn-subtitle"><?php esc_html_e( 'View backup records, charts and manage files', 'nota-backup-restore' ); ?></div>
-  </div>
- </div>
+<?php
+WPBN_UI::header( array(
+    'active'   => 'history',
+    'title'    => __( 'Backup History & Statistics', 'nota-backup-restore' ),
+    'subtitle' => esc_html__( 'View backup records, charts and manage files', 'nota-backup-restore' ),
+) );
+?>
 
  <?php if ( empty( $all_rows ) ): ?>
  <div class="card">
-  <div class="card-body text-center py-5">
-   <p class="text-muted mb-0"><?php esc_html_e( 'No backups found.', 'nota-backup-restore' ); ?></p>
+  <div class="card-body">
+   <p class="wpbn-empty"><?php esc_html_e( 'No backups found.', 'nota-backup-restore' ); ?></p>
   </div>
  </div>
  <?php else: ?>
 
- <!-- Stat Cards -->
- <div class="row g-3 mb-4">
-  <div class="col-lg-3 col-md-6">
-   <div class="card wpbn-stat-card h-100">
-    <div class="card-body text-center">
-     <div class="wpbn-stat-icon" style="background:#e8f4fd;margin:0 auto 8px;">
-      <span class="dashicons dashicons-database" style="font-size:20px;width:20px;height:20px;line-height:36px;color:#2271b1;"></span>
-     </div>
-     <div class="wpbn-stat-val"><?php echo (int) $total; ?></div>
-     <div class="wpbn-stat-label"><?php esc_html_e( 'Total Records', 'nota-backup-restore' ); ?></div>
-    </div>
-   </div>
-  </div>
-  <div class="col-lg-3 col-md-6">
-   <div class="card wpbn-stat-card h-100">
-    <div class="card-body text-center">
-     <div class="wpbn-stat-icon" style="background:#edfaef;margin:0 auto 8px;">
-      <span class="dashicons dashicons-yes-alt" style="font-size:20px;width:20px;height:20px;line-height:36px;color:#00a32a;"></span>
-     </div>
-     <div class="wpbn-stat-val" style="color:#00a32a;"><?php echo (int) $success; ?></div>
-     <div class="wpbn-stat-label"><?php esc_html_e( 'Successful', 'nota-backup-restore' ); ?></div>
-    </div>
-   </div>
-  </div>
-  <div class="col-lg-3 col-md-6">
-   <div class="card wpbn-stat-card h-100">
-    <div class="card-body text-center">
-     <div class="wpbn-stat-icon" style="background:#fce8e8;margin:0 auto 8px;">
-      <span class="dashicons dashicons-dismiss" style="font-size:20px;width:20px;height:20px;line-height:36px;color:#d63638;"></span>
-     </div>
-     <div class="wpbn-stat-val" style="color:#d63638;"><?php echo (int) $failed; ?></div>
-     <div class="wpbn-stat-label"><?php esc_html_e( 'Failed', 'nota-backup-restore' ); ?></div>
-    </div>
-   </div>
-  </div>
-  <div class="col-lg-3 col-md-6">
-   <div class="card wpbn-stat-card h-100">
-    <div class="card-body text-center">
-     <div class="wpbn-stat-icon" style="background:#f0f6fc;margin:0 auto 8px;">
-      <span class="dashicons dashicons-media-archive" style="font-size:20px;width:20px;height:20px;line-height:36px;color:#2271b1;"></span>
-     </div>
-     <div class="wpbn-stat-val"><?php echo esc_html( wpbn_size_format( $total_size ) ); ?></div>
-     <div class="wpbn-stat-label"><?php esc_html_e( 'Total Size', 'nota-backup-restore' ); ?></div>
-    </div>
-   </div>
-  </div>
+ <!-- Stats -->
+ <div class="wpbn-stats">
+  <div class="wpbn-stat"><div class="wpbn-stat-label"><?php esc_html_e( 'Total Records', 'nota-backup-restore' ); ?></div><div class="wpbn-stat-val"><?php echo (int) $total; ?></div></div>
+  <div class="wpbn-stat"><div class="wpbn-stat-label"><?php esc_html_e( 'Successful', 'nota-backup-restore' ); ?></div><div class="wpbn-stat-val is-ok"><?php echo (int) $success; ?></div></div>
+  <div class="wpbn-stat"><div class="wpbn-stat-label"><?php esc_html_e( 'Failed', 'nota-backup-restore' ); ?></div><div class="wpbn-stat-val<?php echo $failed ? ' is-bad' : ''; ?>"><?php echo (int) $failed; ?></div></div>
+  <div class="wpbn-stat"><div class="wpbn-stat-label"><?php esc_html_e( 'Total Size', 'nota-backup-restore' ); ?></div><div class="wpbn-stat-val"><?php echo esc_html( wpbn_size_format( $total_size ) ); ?></div></div>
  </div>
 
  <?php if ( ! empty( $orphan_rows ) ): ?>
- <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
-  <span class="dashicons dashicons-warning me-2" style="color:#856404;"></span>
+ <div class="wpbn-callout is-warn" role="alert" style="margin-bottom:18px;">
+  <?php echo WPBN_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
   <div>
    <strong><?php
    /* translators: %d: number of unregistered backup files */
@@ -144,13 +105,13 @@ $total_size = array_sum( array_map( function($r){
  <script>var wpbnCalData=<?php echo wp_json_encode( $calendar_data ); ?>;</script>
 
  <!-- View Toggle -->
- <div class="wpbn-view-toggle mb-3">
-  <div class="btn-group" role="group">
+ <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+  <div class="wpbn-view-toggle" role="group">
    <button type="button" class="btn btn-sm btn-primary wpbn-view-btn" data-wpbn-view="list">
-    <span class="dashicons dashicons-list-view wpbn-vbtn-icon"></span><?php esc_html_e( 'List', 'nota-backup-restore' ); ?>
+    <?php echo WPBN_UI::icon( 'list', 'wpbn-vbtn-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'List', 'nota-backup-restore' ); ?>
    </button>
    <button type="button" class="btn btn-sm btn-outline-primary wpbn-view-btn" data-wpbn-view="calendar">
-    <span class="dashicons dashicons-calendar-alt wpbn-vbtn-icon"></span><?php esc_html_e( 'Calendar', 'nota-backup-restore' ); ?>
+    <?php echo WPBN_UI::icon( 'cal', 'wpbn-vbtn-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Calendar', 'nota-backup-restore' ); ?>
    </button>
   </div>
  </div>
@@ -160,9 +121,9 @@ $total_size = array_sum( array_map( function($r){
   <div class="wpbn-calendar card">
    <div class="card-body">
     <div class="wpbn-cal-header">
-     <button type="button" id="wpbn-cal-prev">&#x2039;</button>
+     <button type="button" id="wpbn-cal-prev" aria-label="&#x2039;">&#x2039;</button>
      <span id="wpbn-cal-title"></span>
-     <button type="button" id="wpbn-cal-next">&#x203A;</button>
+     <button type="button" id="wpbn-cal-next" aria-label="&#x203A;">&#x203A;</button>
     </div>
     <div class="wpbn-cal-grid" id="wpbn-cal-grid"></div>
     <div id="wpbn-cal-detail" style="display:none;" class="wpbn-cal-detail"></div>
@@ -174,13 +135,12 @@ $total_size = array_sum( array_map( function($r){
  <div id="wpbn-list-view">
  <div class="card">
   <div class="card-header">
-   <span class="dashicons dashicons-list-view me-1" style="vertical-align:text-bottom;"></span>
    <?php esc_html_e( 'Backup List', 'nota-backup-restore' ); ?>
   </div>
   <div class="card-body p-0">
    <div class="table-responsive">
-   <table class="table table-hover table-striped table-sm mb-0" id="wpbn-history-table">
-    <thead class="table-light">
+   <table class="table table-hover mb-0" id="wpbn-history-table">
+    <thead>
      <tr>
       <th>#</th>
       <th><?php esc_html_e( 'Filename', 'nota-backup-restore' ); ?></th>
@@ -195,48 +155,65 @@ $total_size = array_sum( array_map( function($r){
      </tr>
     </thead>
     <tbody>
-    <?php foreach ( $all_rows as $r ):
+    <?php
+    $status_map = array(
+        'complete'      => array( 'is-ok',   __( 'Completed',     'nota-backup-restore' ) ),
+        'gdrive_only'   => array( 'is-run',  __( 'Drive Only',    'nota-backup-restore' ) ),
+        'failed'        => array( 'is-bad',  __( 'Failed',        'nota-backup-restore' ) ),
+        'pending'       => array( 'is-warn', __( 'Pending',       'nota-backup-restore' ) ),
+        'deleted'       => array( 'is-off',  __( 'Deleted',       'nota-backup-restore' ) ),
+        's3_only'       => array( 'is-run',  __( 'S3 only',       'nota-backup-restore' ) ),
+        'wasabi_only'   => array( 'is-run',  __( 'Wasabi only',   'nota-backup-restore' ) ),
+        'dropbox_only'  => array( 'is-run',  __( 'Dropbox only',  'nota-backup-restore' ) ),
+        'onedrive_only' => array( 'is-run',  __( 'OneDrive only', 'nota-backup-restore' ) ),
+        'ftp_only'      => array( 'is-run',  __( 'FTP only',      'nota-backup-restore' ) ),
+        'cloud_only'    => array( 'is-run',  __( 'Multi-cloud',   'nota-backup-restore' ) ),
+        'unregistered'  => array( 'is-warn', __( 'Unregistered',  'nota-backup-restore' ) ),
+    );
+    $type_map = array(
+        'manual'    => array( 'is-run', __( 'Manual',    'nota-backup-restore' ) ),
+        'scheduled' => array( 'is-ok',  __( 'Automatic', 'nota-backup-restore' ) ),
+        'full'      => array( 'is-off', __( 'Full',      'nota-backup-restore' ) ),
+    );
+    foreach ( $all_rows as $r ):
      $is_orphan  = ! empty( $r->_orphan );
      $is_deleted = $r->status === 'deleted';
-     $status_map = array(
-         'complete'     => '<span class="badge wpbn-badge-success">'    . esc_html__( 'Completed',  'nota-backup-restore' ) . '</span>',
-         'gdrive_only'  => '<span class="badge wpbn-badge-gdrive">'     . esc_html__( 'Drive Only', 'nota-backup-restore' ) . '</span>',
-         'failed'       => '<span class="badge wpbn-badge-failed">'     . esc_html__( 'Failed',     'nota-backup-restore' ) . '</span>',
-         'pending'      => '<span class="badge wpbn-badge-pending">'    . esc_html__( 'Pending',    'nota-backup-restore' ) . '</span>',
-         'deleted'      => '<span class="badge bg-secondary">'          . esc_html__( 'Deleted',    'nota-backup-restore' ) . '</span>',
-         's3_only'      => '<span class="badge" style="background:#e86f00;">&#x2601;&#xFE0F; ' . esc_html__( 'S3 only',      'nota-backup-restore' ) . '</span>',
-         'wasabi_only'  => '<span class="badge" style="background:#7c3aed;">&#x2601;&#xFE0F; ' . esc_html__( 'Wasabi only',  'nota-backup-restore' ) . '</span>',
-         'dropbox_only' => '<span class="badge" style="background:#0061ff;">&#x2601;&#xFE0F; ' . esc_html__( 'Dropbox only', 'nota-backup-restore' ) . '</span>',
-         'cloud_only'   => '<span class="badge" style="background:#0ea5e9;">&#x2601;&#xFE0F; ' . esc_html__( 'Multi-cloud',  'nota-backup-restore' ) . '</span>',
-         'unregistered' => '<span class="badge" style="background:#8c8f94;">'                  . esc_html__( 'Unregistered', 'nota-backup-restore' ) . '</span>',
-     );
-     $badge = $status_map[ $r->status ] ?? '<span class="badge bg-secondary">' . esc_html($r->status) . '</span>';
+     $st  = $status_map[ $r->status ] ?? array( 'is-off', $r->status );
      $dur = '';
      if ( $r->duration ) {
          $dur = $r->duration < 60 ? $r->duration.'s' : floor($r->duration/60).'m '.($r->duration%60).'s';
      }
-     $type_map = array(
-         'manual'    => '<span class="badge" style="background:#e8f0fe;color:#2271b1;">' . esc_html__( 'Manual',    'nota-backup-restore' ) . '</span>',
-         'scheduled' => '<span class="badge" style="background:#edfaef;color:#00a32a;">' . esc_html__( 'Automatic', 'nota-backup-restore' ) . '</span>',
-         'full'      => '<span class="badge bg-light text-muted">'                       . esc_html__( 'Full',      'nota-backup-restore' ) . '</span>',
-     );
-     $type_badge   = $type_map[ $r->backup_type ?? '' ] ?? '<span class="text-muted small">&mdash;</span>';
+     $tp           = $type_map[ $r->backup_type ?? '' ] ?? null;
      $local_exists = ! $is_orphan && ! $is_deleted && file_exists( WPBN_BACKUP_DIR . '/' . $r->filename );
+     $fmt          = $r->archive_format ?? ( pathinfo( $r->filename, PATHINFO_EXTENSION ) === 'db' ? 'sqlite' : 'zip' );
     ?>
     <tr<?php echo $is_orphan ? ' class="table-warning"' : ( $is_deleted ? ' style="opacity:.55;"' : '' ); ?>>
-     <td><?php echo $r->id ? (int)$r->id : '<span class="text-muted">&mdash;</span>'; ?></td>
+     <td class="text-muted"><?php echo $r->id ? (int)$r->id : '&mdash;'; ?></td>
      <td>
-      <code class="small"><?php echo esc_html( $r->filename ); ?></code>
-      <?php if ( $is_deleted ): ?><br><span class="text-muted" style="font-size:.75rem;"><?php esc_html_e( 'file deleted, record kept', 'nota-backup-restore' ); ?></span><?php endif; ?>
+      <span class="wpbn-fmt<?php echo $fmt === 'sqlite' ? ' is-sqlite' : ''; ?>"><?php echo $fmt === 'sqlite' ? 'SQLite' : 'ZIP'; ?></span><span class="wpbn-fname" style="font-weight:500;"><?php echo esc_html( $r->filename ); ?></span>
+      <?php if ( $is_deleted ): ?><div class="wpbn-fnote" style="font-style:normal;"><?php esc_html_e( 'file deleted, record kept', 'nota-backup-restore' ); ?></div><?php endif; ?>
      </td>
-     <td><?php echo $r->filesize ? esc_html( wpbn_size_format( $r->filesize ) ) : '&mdash;'; ?></td>
-     <td class="text-muted small"><?php echo $dur ? esc_html( $dur ) : '&mdash;'; ?></td>
-     <td><?php echo wp_kses_post( $type_badge ); ?></td>
-     <td><?php echo wp_kses_post( $badge ); ?></td>
-     <td class="text-muted small"><?php echo esc_html( $r->notes ?: '—' ); ?></td>
+     <td class="text-nowrap"><?php echo $r->filesize ? esc_html( wpbn_size_format( $r->filesize ) ) : '&mdash;'; ?></td>
+     <td class="text-muted text-nowrap"><?php echo $dur ? esc_html( $dur ) : '&mdash;'; ?></td>
+     <td><?php echo $tp ? '<span class="wpbn-status ' . esc_attr( $tp[0] ) . '">' . esc_html( $tp[1] ) . '</span>' : '<span class="text-muted">&mdash;</span>'; ?></td>
+     <td><span class="wpbn-status <?php echo esc_attr( $st[0] ); ?>"><?php echo esc_html( $st[1] ); ?></span></td>
+     <td class="text-muted"><?php echo esc_html( $r->notes ?: '—' ); ?></td>
      <td>
       <?php
-      echo '&mdash;';
+      $history_cloud = array();
+      $mk_link = function( $label, $url, $title = '' ) {
+          $t = $title ? ' title="' . esc_attr( $title ) . '"' : '';
+          return $url
+              ? '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener" class="wpbn-chip"' . $t . '>' . esc_html( $label ) . '</a>'
+              : '<span class="wpbn-chip" style="cursor:default;"' . $t . '>' . esc_html( $label ) . '</span>';
+      };
+      if ( ! empty( $r->gdrive_url ) )   $history_cloud[] = $mk_link( 'Drive',    $r->gdrive_url );
+      if ( ! empty( $r->s3_key ) )       $history_cloud[] = $mk_link( 'S3',       $r->s3_url ?? '',       $r->s3_key );
+      if ( ! empty( $r->wasabi_key ) )   $history_cloud[] = $mk_link( 'Wasabi',   $r->wasabi_url ?? '',   $r->wasabi_key );
+      if ( ! empty( $r->dropbox_path ) ) $history_cloud[] = $mk_link( 'Dropbox',  $r->dropbox_url ?? '',  $r->dropbox_path );
+      if ( ! empty( $r->onedrive_id ) )  $history_cloud[] = $mk_link( 'OneDrive', $r->onedrive_url ?? '' );
+      if ( ! empty( $r->ftp_path ) )     $history_cloud[] = $mk_link( 'FTP',      '',                     $r->ftp_path );
+      echo $history_cloud ? '<div class="wpbn-chips">' . wp_kses_post( implode( '', $history_cloud ) ) . '</div>' : '&mdash;';
       ?>
      </td>
      <td>
@@ -245,25 +222,27 @@ $total_size = array_sum( array_map( function($r){
         data-filename="<?php echo esc_attr($r->filename); ?>"
         data-filesize="<?php echo (int)$r->filesize; ?>"
         data-created="<?php echo esc_attr($r->created_at); ?>">
-        <span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:text-bottom;"></span> <?php esc_html_e( 'Register', 'nota-backup-restore' ); ?>
+        <?php echo WPBN_UI::icon( 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <?php esc_html_e( 'Register', 'nota-backup-restore' ); ?>
        </button>
       <?php elseif ( $is_deleted ): ?>
-       <span class="text-muted small">&mdash;</span>
+       <span class="text-muted">&mdash;</span>
       <?php elseif ( $local_exists ): ?>
        <div class="wpbn-btn-dropdown">
         <button type="button" class="btn btn-sm btn-outline-secondary wpbn-dropdown-toggle">
-         <span class="dashicons dashicons-download" style="font-size:14px;width:14px;height:14px;vertical-align:text-bottom;"></span> <?php esc_html_e( 'Download', 'nota-backup-restore' ); ?> <span style="font-size:.7em;opacity:.7;">▾</span>
+         <?php echo WPBN_UI::icon( 'down' ); // phpcs:ignore WordPress.Security.EscapeOutput ?> <?php esc_html_e( 'Download', 'nota-backup-restore' ); ?> <?php echo WPBN_UI::icon( 'chev' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
         </button>
         <div class="wpbn-dropdown-menu">
-         <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'wpbn_download_backup', 'backup_id' => (int)$r->id, 'nonce' => wp_create_nonce( 'wpbn_nonce' ) ), admin_url( 'admin-ajax.php' ) ) ); ?>" class="wpbn-dropdown-item wpbn-download-btn">📦 <?php esc_html_e( 'ZIP File', 'nota-backup-restore' ); ?></a>
-         <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'wpbn_download_installer', 'backup_id' => (int)$r->id, 'nonce' => wp_create_nonce( 'wpbn_nonce' ) ), admin_url( 'admin-ajax.php' ) ) ); ?>" class="wpbn-dropdown-item wpbn-installer-btn">🔧 <?php esc_html_e( 'Installer PHP', 'nota-backup-restore' ); ?></a>
+         <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'wpbn_download_backup', 'backup_id' => (int)$r->id, 'nonce' => wp_create_nonce( 'wpbn_nonce' ) ), admin_url( 'admin-ajax.php' ) ) ); ?>" class="wpbn-dropdown-item wpbn-download-btn"><?php echo WPBN_UI::icon( 'down' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo $fmt === 'sqlite' ? esc_html__( 'SQLite DB', 'nota-backup-restore' ) : esc_html__( 'ZIP File', 'nota-backup-restore' ); ?></a>
+         <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'wpbn_download_installer', 'backup_id' => (int)$r->id, 'nonce' => wp_create_nonce( 'wpbn_nonce' ) ), admin_url( 'admin-ajax.php' ) ) ); ?>" class="wpbn-dropdown-item wpbn-installer-btn"><?php echo WPBN_UI::icon( 'server' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Installer PHP', 'nota-backup-restore' ); ?></a>
         </div>
        </div>
+      <?php elseif ( ! empty( $r->gdrive_url ) ): ?>
+       <span class="text-muted"><?php esc_html_e( 'Not local', 'nota-backup-restore' ); ?></span>
       <?php else: ?>
-       <span class="text-muted small">&mdash;</span>
+       <span class="text-muted">&mdash;</span>
       <?php endif; ?>
      </td>
-     <td class="text-nowrap small"><?php echo esc_html( get_date_from_gmt( $r->created_at, 'Y-m-d H:i' ) ); ?></td>
+     <td class="text-nowrap text-muted"><?php echo esc_html( get_date_from_gmt( $r->created_at, 'Y-m-d H:i' ) ); ?></td>
     </tr>
     <?php endforeach; ?>
     </tbody>
@@ -273,5 +252,8 @@ $total_size = array_sum( array_map( function($r){
  </div>
 
  </div><!-- /#wpbn-list-view -->
+
  <?php endif; ?>
+<?php WPBN_UI::footer(); ?>
 </div>
+

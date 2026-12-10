@@ -1,16 +1,15 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit;
 $wpbn_upgrade_url = wpbn_upgrade_url();
+WPBN_UI::sprite();
 ?>
 <div class="wrap wpbn-wrap">
-
- <div class="wpbn-page-header">
-  <div class="wpbn-logo-icon"><span class="dashicons dashicons-admin-settings" style="line-height:1.2;"></span></div>
-  <div>
-   <h1><?php esc_html_e( 'Settings', 'nota-backup-restore' ); ?></h1>
-   <div class="wpbn-subtitle"><?php esc_html_e( 'Configure backups & notifications', 'nota-backup-restore' ); ?></div>
-  </div>
- </div>
-
+<?php
+WPBN_UI::header( array(
+    'active'   => 'settings',
+    'title'    => __( 'Settings', 'nota-backup-restore' ),
+    'subtitle' => esc_html__( 'Configure backups & notifications', 'nota-backup-restore' ),
+) );
+?>
  <?php
  $wpbn_pro_badge = ' <span class="wpbn-pro-badge" style="font-size:.65rem;vertical-align:middle;">PRO</span>';
  ?>
@@ -22,44 +21,44 @@ $wpbn_upgrade_url = wpbn_upgrade_url();
 
    <div class="wpbn-sidebar-group-label"><?php esc_html_e( 'Backup', 'nota-backup-restore' ); ?></div>
    <a class="nav-link active" data-tab="autobackup" href="#tab-autobackup">
-    <span class="wpbn-sidebar-icon">&#x23F1;</span> <?php esc_html_e( 'Auto Backups', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Auto Backups', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="general" href="#tab-general">
-    <span class="wpbn-sidebar-icon">&#x2699;&#xFE0F;</span> <?php esc_html_e( 'General', 'nota-backup-restore' ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'General', 'nota-backup-restore' ); ?>
    </a>
    <a class="nav-link" data-tab="exclude" href="#tab-exclude">
-    <span class="wpbn-sidebar-icon">&#x1F6AB;</span> <?php esc_html_e( 'Exclusions', 'nota-backup-restore' ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'filter' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Exclusions', 'nota-backup-restore' ); ?>
    </a>
 
    <div class="wpbn-sidebar-group-label"><?php esc_html_e( 'Cloud Storage', 'nota-backup-restore' ); ?></div>
    <a class="nav-link" data-tab="gdrive" href="#tab-gdrive">
-    <span class="wpbn-sidebar-icon">&#x1F535;</span> <?php esc_html_e( 'Google Drive', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'cloud' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Google Drive', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="s3" href="#tab-s3">
-    <span class="wpbn-sidebar-icon">&#x1F7E0;</span> <?php esc_html_e( 'Amazon S3', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'cloud' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Amazon S3', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="wasabi" href="#tab-wasabi">
-    <span class="wpbn-sidebar-icon">&#x1F7E3;</span> <?php esc_html_e( 'Wasabi', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'cloud' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Wasabi', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="dropbox" href="#tab-dropbox">
-    <span class="wpbn-sidebar-icon">&#x1F537;</span> <?php esc_html_e( 'Dropbox', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'cloud' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Dropbox', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="onedrive" href="#tab-onedrive">
-    <span class="wpbn-sidebar-icon">&#x1F535;</span> <?php esc_html_e( 'OneDrive', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'cloud' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'OneDrive', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="ftp" href="#tab-ftp">
-    <span class="wpbn-sidebar-icon">&#x1F5A5;&#xFE0F;</span> <?php esc_html_e( 'FTP / SFTP', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'server' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'FTP / SFTP', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
 
    <div class="wpbn-sidebar-group-label"><?php esc_html_e( 'Advanced', 'nota-backup-restore' ); ?></div>
    <a class="nav-link" data-tab="notify" href="#tab-notify">
-    <span class="wpbn-sidebar-icon">&#x1F4E7;</span> <?php esc_html_e( 'Notifications', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Notifications', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="emergency" href="#tab-emergency">
-    <span class="wpbn-sidebar-icon">&#x1F198;</span> <?php esc_html_e( 'Emergency Recovery', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'shield' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Emergency Recovery', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
    <a class="nav-link" data-tab="staging" href="#tab-staging">
-    <span class="wpbn-sidebar-icon">&#x26A1;</span> <?php esc_html_e( 'Staging', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
+    <span class="wpbn-sidebar-icon"><?php echo WPBN_UI::icon( 'clone' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php esc_html_e( 'Staging', 'nota-backup-restore' ); ?><?php echo wp_kses_post( $wpbn_pro_badge ); ?>
    </a>
 
   </div><!-- /sidebar -->
@@ -131,7 +130,7 @@ $wpbn_upgrade_url = wpbn_upgrade_url();
           <?php endif; ?>
          <?php endif; ?>
         </span>
-        <button type="button" id="wpbn-chunk-recalculate" class="button button-small">&#x21BA; <?php esc_html_e( 'Recalculate', 'nota-backup-restore' ); ?></button>
+        <button type="button" id="wpbn-chunk-recalculate" class="button button-small"><?php echo WPBN_UI::icon( 'refresh' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Recalculate', 'nota-backup-restore' ); ?></button>
        </div>
        <div class="form-text"><?php esc_html_e( 'Maximum total file size processed per ZIP request. Auto-calculated based on your server\'s available memory.', 'nota-backup-restore' ); ?></div>
       </div>
@@ -167,11 +166,15 @@ $wpbn_upgrade_url = wpbn_upgrade_url();
        </div>
        <div class="form-text"><?php
         /* translators: <code> tags are intentional HTML */
-        echo wp_kses( __( 'When enabled, <code>database.sql</code> inside each backup ZIP is encrypted. The password is stored securely using your WordPress secret keys.', 'nota-backup-restore' ), array( 'code' => array() ) );
+        echo wp_kses( __( 'When enabled, the database and <code>wp-config.php</code> inside each backup are encrypted. The password is stored securely using your WordPress secret keys.', 'nota-backup-restore' ), array( 'code' => array() ) );
        ?></div>
        <div id="wpbn-enc-pass-row" style="margin-top:10px;<?php echo ( $settings['encryption_enabled'] ?? '0' ) !== '1' ? 'display:none;' : ''; ?>">
         <label class="form-label" for="encryption_password"><?php esc_html_e( 'Encryption Password', 'nota-backup-restore' ); ?></label>
-        <input type="password" id="encryption_password" name="encryption_password" class="form-control" placeholder="<?php echo ( $settings['encryption_password'] ?? '' ) !== '' ? esc_attr__( '(saved — enter new to change)', 'nota-backup-restore' ) : esc_attr__( 'Enter a strong password', 'nota-backup-restore' ); ?>" style="max-width:320px;" autocomplete="new-password">
+        <input type="password" id="encryption_password" name="encryption_password" class="form-control" placeholder="<?php echo ( $settings['encryption_password'] ?? '' ) !== '' ? esc_attr__( '(saved — enter new to change)', 'nota-backup-restore' ) : esc_attr__( 'Enter a strong password', 'nota-backup-restore' ); ?>" style="max-width:320px;" autocomplete="new-password" minlength="<?php echo esc_attr( WPBN_Settings::MIN_ENCRYPTION_PASSWORD_LENGTH ); ?>">
+        <div class="form-text"><?php
+         /* translators: %d: minimum number of characters */
+         echo esc_html( sprintf( __( 'Use at least %d characters. A long passphrase is stronger than a short complex password.', 'nota-backup-restore' ), WPBN_Settings::MIN_ENCRYPTION_PASSWORD_LENGTH ) );
+        ?></div>
         <div class="form-text text-danger">&#x26A0;&#xFE0F; <?php esc_html_e( 'If you lose this password, encrypted backups cannot be restored.', 'nota-backup-restore' ); ?></div>
         <?php if ( ( $settings['encryption_password'] ?? '' ) !== '' ) : ?>
         <button type="button" id="wpbn-remove-encryption" class="button button-secondary" style="margin-top:8px;color:#b32d2e;"><?php esc_html_e( 'Remove Encryption', 'nota-backup-restore' ); ?></button>
@@ -248,7 +251,7 @@ $wpbn_upgrade_url = wpbn_upgrade_url();
 
       <!-- Tree -->
       <div id="wpbn-dir-tree" style="border:1px solid #e2e8f0;border-radius:8px;background:#fff;max-height:420px;overflow-y:auto;font-size:.88rem;">
-       <div id="wpbn-tree-loading" style="padding:20px;text-align:center;color:#94a3b8;">&#x23F3; <?php esc_html_e( 'Loading…', 'nota-backup-restore' ); ?></div>
+       <div id="wpbn-tree-loading" style="padding:20px;text-align:center;color:#8B96A8;"><?php esc_html_e( 'Loading…', 'nota-backup-restore' ); ?></div>
       </div>
 
       <!-- Hidden input -->
@@ -277,4 +280,5 @@ $wpbn_upgrade_url = wpbn_upgrade_url();
 
   </div><!-- /wpbn-settings-main -->
  </div><!-- /wpbn-settings-layout -->
+<?php WPBN_UI::footer(); ?>
 </div>

@@ -1,748 +1,1275 @@
-# German translation for Nota Backup & Restore
-# Copyright (C) 2026 wp-nota.com
-# This file is distributed under the GPL-2.0+ license.
 msgid ""
 msgstr ""
 "Project-Id-Version: Nota Backup & Restore 2.0.8\n"
 "Report-Msgid-Bugs-To: https://www.wp-nota.com\n"
-"POT-Creation-Date: 2026-05-02T00:00:00+00:00\n"
-"PO-Revision-Date: 2026-05-02T00:00:00+00:00\n"
 "Last-Translator: wp-nota.com <info@wp-nota.com>\n"
 "Language-Team: German\n"
-"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-05-02T00:00:00+00:00\n"
+"PO-Revision-Date: 2026-05-02T00:00:00+00:00\n"
+"Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: nota-backup-restore\n"
 
+#. Plugin Name of the plugin
+#: nota-backup-restore.php
+#: admin/class-wpbn-admin.php:175
+#: admin/class-wpbn-ui.php:110
+#: admin/class-wpbn-ui.php:122
 msgid "Nota Backup & Restore"
 msgstr "Nota Backup & Restore"
 
+#: admin/class-wpbn-admin.php:176
 msgid "Nota Backup"
 msgstr "Nota Backup"
 
-msgid "Full site backup plugin"
-msgstr "Vollständiges Website-Backup-Plugin"
-
+#: admin/views/main.php:43
 msgid "Free"
 msgstr "Kostenlos"
 
+#: admin/views/main.php:44
 msgid "Cloud storage, restore wizard, scheduled backups & more require the premium version."
 msgstr "Cloud-Speicher, Wiederherstellungsassistent, geplante Backups und mehr erfordern die Premium-Version."
 
+#: admin/class-wpbn-admin.php:460
+#: admin/views/main.php:46
 msgid "Upgrade to Pro"
 msgstr "Auf Pro upgraden"
 
+#: admin/views/main.php:123
+#: admin/views/main.php:164
 msgid "Get Pro"
 msgstr "Pro erwerben"
 
+#: admin/views/main.php:53
 msgid "Create New Backup"
 msgstr "Neues Backup erstellen"
 
+#: admin/views/main.php:132
 msgid "Estimated size:"
 msgstr "Geschätzte Größe:"
 
+#: admin/views/main.php:135
+#: admin/views/main.php:212
 msgid "Refresh"
 msgstr "Aktualisieren"
 
+#: admin/views/main.php:121
+#: admin/views/settings.php:33
 msgid "Cloud Storage"
 msgstr "Cloud-Speicher"
 
+#: admin/views/main.php:121
 msgid "Upload backups to Google Drive, S3, Wasabi, Dropbox, OneDrive or FTP."
 msgstr "Backups in Google Drive, S3, Wasabi, Dropbox, OneDrive oder FTP hochladen."
 
+#: admin/views/main.php:65
 msgid "Backup Type"
 msgstr "Backup-Typ"
 
+#: admin/class-wpbn-ui.php:152
+#: admin/views/history.php:176
+#: admin/views/main.php:69
 msgid "Full"
 msgstr "Vollständig"
 
+#: admin/views/main.php:69
 msgid "Files + Database"
 msgstr "Dateien + Datenbank"
 
+#: admin/views/main.php:73
 msgid "Database Only"
 msgstr "Nur Datenbank"
 
+#: admin/views/main.php:73
 msgid "SQL tables only"
 msgstr "Nur SQL-Tabellen"
 
+#: admin/class-wpbn-ui.php:154
+#: admin/views/main.php:77
 msgid "Files Only"
 msgstr "Nur Dateien"
 
+#: admin/views/main.php:77
 msgid "No database"
 msgstr "Keine Datenbank"
 
+#: admin/views/main.php:108
 msgid "Exclusion rules"
 msgstr "Ausschlussregeln"
 
+#. translators: %d: number of excluded paths
+#: admin/views/main.php:110
+#, php-format
 msgid "will be applied (%d path excluded)."
 msgid_plural "will be applied (%d paths excluded)."
 msgstr[0] "wird angewendet (%d Pfad ausgeschlossen)."
 msgstr[1] "wird angewendet (%d Pfade ausgeschlossen)."
 
+#: admin/views/main.php:112
 msgid "No exclusion rules defined."
 msgstr "Keine Ausschlussregeln definiert."
 
+#: admin/views/main.php:112
 msgid "Add exclusions"
 msgstr "Ausschlüsse hinzufügen"
 
+#: admin/views/main.php:112
 msgid "in Settings if needed."
 msgstr "bei Bedarf in den Einstellungen."
 
+#: admin/views/main.php:127
 msgid "Notes (optional)"
 msgstr "Notizen (optional)"
 
+#: admin/views/main.php:128
 msgid "e.g. Before plugin update"
 msgstr "z.B. Vor dem Plugin-Update"
 
+#: admin/views/main.php:36
+#: admin/views/main.php:142
 msgid "Start Backup"
 msgstr "Backup starten"
 
+#: admin/views/main.php:155
 msgid "Preparing backup…"
 msgstr "Backup wird vorbereitet…"
 
+#: admin/class-wpbn-admin.php:182
+#: admin/class-wpbn-ui.php:100
+#: admin/views/main.php:208
 msgid "Backups"
 msgstr "Backups"
 
-msgid "Clean Temp"
-msgstr "Temp bereinigen"
-
+#: admin/views/main.php:211
 msgid "Clean up leftover temporary files and folders"
 msgstr "Verbleibende temporäre Dateien und Ordner bereinigen"
 
+#: admin/views/main.php:24
+#: admin/views/main.php:218
 msgid "No backups yet. Create your first backup above."
 msgstr "Noch keine Backups. Erstellen Sie oben Ihr erstes Backup."
 
+#: admin/class-wpbn-admin.php:290
+#: admin/views/history.php:146
+#: admin/views/main.php:224
 msgid "Filename"
 msgstr "Dateiname"
 
+#: admin/class-wpbn-admin.php:277
+#: admin/class-wpbn-admin.php:291
+#: admin/class-wpbn-admin.php:419
+#: admin/views/history.php:147
 msgid "Size"
 msgstr "Größe"
 
+#: admin/class-wpbn-admin.php:276
+#: admin/class-wpbn-admin.php:292
+#: admin/class-wpbn-admin.php:415
+#: admin/views/history.php:150
+#: admin/views/logs.php:84
+#: admin/views/main.php:225
 msgid "Status"
 msgstr "Status"
 
+#: admin/class-wpbn-admin.php:293
+#: admin/views/logs.php:85
 msgid "Created"
 msgstr "Erstellt"
 
+#: admin/class-wpbn-admin.php:294
+#: admin/views/history.php:153
+#: admin/views/main.php:226
+#: admin/views/main.php:260
 msgid "Actions"
 msgstr "Aktionen"
 
+#: admin/class-wpbn-ui.php:182
+#: admin/views/logs.php:108
+#: admin/views/main.php:232
 msgid "Complete"
 msgstr "Abgeschlossen"
 
+#: admin/class-wpbn-admin.php:263
+#: admin/class-wpbn-admin.php:404
+#: admin/views/history.php:160
 msgid "Completed"
 msgstr "Abgeschlossen"
 
+#: admin/class-wpbn-admin.php:405
+#: admin/class-wpbn-ui.php:166
+#: admin/class-wpbn-ui.php:182
+#: admin/views/history.php:72
+#: admin/views/history.php:162
+#: admin/views/logs.php:106
+#: admin/views/main.php:233
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
+#: admin/class-wpbn-admin.php:406
+#: admin/views/history.php:163
+#: admin/views/main.php:234
 msgid "Pending"
 msgstr "Ausstehend"
 
+#: admin/views/history.php:232
 msgid "Download"
 msgstr "Herunterladen"
 
+#: admin/class-wpbn-admin.php:270
 msgid "Installer"
 msgstr "Installer"
 
+#: admin/views/main.php:258
 msgid "Restore"
 msgstr "Wiederherstellen"
 
+#: admin/views/main.php:258
 msgid "Restore requires the premium version"
 msgstr "Wiederherstellung erfordert die Premium-Version"
 
+#: admin/views/main.php:173
 msgid "Site Information"
 msgstr "Website-Informationen"
 
-msgid "Plugin Version"
-msgstr "Plugin-Version"
-
+#: admin/views/main.php:181
 msgid "Site URL"
 msgstr "Website-URL"
 
+#: admin/views/main.php:182
 msgid "WP Version"
 msgstr "WP-Version"
 
+#: admin/views/main.php:182
 msgid "PHP Version"
 msgstr "PHP-Version"
 
+#: admin/views/main.php:184
 msgid "Backup Dir"
 msgstr "Backup-Verzeichnis"
 
+#: admin/views/main.php:183
 msgid "Max Backups"
 msgstr "Max. Backups"
 
-msgid "ZIP Method"
-msgstr "ZIP-Methode"
-
+#: admin/views/main.php:176
 msgid "ZipArchive (PHP)"
 msgstr "ZipArchive (PHP)"
 
+#: admin/views/main.php:176
 msgid "ZipArchive not available"
 msgstr "ZipArchive nicht verfügbar"
 
+#: admin/views/main.php:185
+#: admin/views/settings.php:30
 msgid "Exclusions"
 msgstr "Ausschlüsse"
 
+#. translators: %d: number of excluded paths
+#: admin/views/main.php:189
+#, php-format
 msgid "%d path excluded"
 msgid_plural "%d paths excluded"
 msgstr[0] "%d Pfad ausgeschlossen"
 msgstr[1] "%d Pfade ausgeschlossen"
 
+#: admin/views/main.php:197
 msgid "add rules"
 msgstr "Regeln hinzufügen"
 
+#: admin/views/main.php:197
 msgid "None"
 msgstr "Keine"
 
+#: admin/views/main.php:163
+#: admin/views/main.php:167
 msgid "Auto Backup"
 msgstr "Automatisches Backup"
 
+#: admin/views/main.php:167
 msgid "Disabled"
 msgstr "Deaktiviert"
 
+#: admin/class-wpbn-admin.php:185
+#: admin/class-wpbn-ui.php:103
+#: admin/views/settings.php:9
 msgid "Settings"
 msgstr "Einstellungen"
 
+#: admin/views/settings.php:10
 msgid "Configure backups & notifications"
 msgstr "Backups & Benachrichtigungen konfigurieren"
 
+#: admin/views/logs.php:82
+#: admin/views/settings.php:22
 msgid "Backup"
 msgstr "Backup"
 
+#: admin/views/settings.php:24
 msgid "Auto Backups"
 msgstr "Automatische Backups"
 
+#: admin/views/settings.php:27
 msgid "General"
 msgstr "Allgemein"
 
+#: admin/views/settings.php:53
 msgid "Advanced"
 msgstr "Erweitert"
 
+#: admin/views/settings.php:55
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
+#: admin/views/settings.php:58
+#: admin/views/settings.php:266
 msgid "Emergency Recovery"
 msgstr "Notfallwiederherstellung"
 
+#: admin/views/settings.php:35
 msgid "Google Drive"
 msgstr "Google Drive"
 
+#: admin/views/settings.php:38
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
+#: admin/views/settings.php:41
 msgid "Wasabi"
 msgstr "Wasabi"
 
+#: admin/views/settings.php:44
 msgid "Dropbox"
 msgstr "Dropbox"
 
+#: admin/views/settings.php:47
 msgid "OneDrive"
 msgstr "OneDrive"
 
+#: admin/views/settings.php:50
 msgid "FTP / SFTP"
 msgstr "FTP / SFTP"
 
+#: admin/views/history.php:152
 msgid "Cloud"
 msgstr "Cloud"
 
+#: admin/views/settings.php:73
 msgid "Automatic Backups"
 msgstr "Automatische Backups"
 
+#: admin/views/settings.php:73
 msgid "Schedule daily, weekly or monthly backups that run automatically. Never forget to back up again."
 msgstr "Planen Sie tägliche, wöchentliche oder monatliche Backups, die automatisch ausgeführt werden. Vergessen Sie nie wieder ein Backup."
 
+#: admin/views/settings.php:78
 msgid "Google Drive Backup"
 msgstr "Google Drive Backup"
 
+#: admin/views/settings.php:78
 msgid "Automatically upload your backups to Google Drive after every backup. Connect multiple cloud destinations simultaneously."
 msgstr "Laden Sie Ihre Backups nach jedem Backup automatisch in Google Drive hoch. Verbinden Sie mehrere Cloud-Ziele gleichzeitig."
 
+#: admin/views/settings.php:83
 msgid "Amazon S3 Backup"
 msgstr "Amazon S3 Backup"
 
+#: admin/views/settings.php:83
 msgid "Automatically upload your backups to Amazon S3. Any region, custom bucket and prefix."
 msgstr "Laden Sie Ihre Backups automatisch in Amazon S3 hoch. Jede Region, benutzerdefinierter Bucket und Präfix."
 
+#: admin/views/settings.php:88
 msgid "Wasabi Cloud Backup"
 msgstr "Wasabi Cloud-Backup"
 
+#: admin/views/settings.php:88
 msgid "Upload backups to Wasabi S3-compatible storage. Low-cost, no egress fees."
 msgstr "Backups in Wasabi S3-kompatiblen Speicher hochladen. Günstig, keine Ausgangsgebühren."
 
+#: admin/views/settings.php:93
 msgid "Dropbox Backup"
 msgstr "Dropbox Backup"
 
+#: admin/views/settings.php:93
 msgid "Automatically upload your backups to Dropbox. OAuth2 authorization, folder picker."
 msgstr "Backups automatisch in Dropbox hochladen. OAuth2-Autorisierung, Ordnerauswahl."
 
+#: admin/views/settings.php:98
 msgid "OneDrive Backup"
 msgstr "OneDrive Backup"
 
+#: admin/views/settings.php:98
 msgid "Automatically upload your backups to Microsoft OneDrive. Personal and business accounts."
 msgstr "Backups automatisch in Microsoft OneDrive hochladen. Persönliche und geschäftliche Konten."
 
+#: admin/views/settings.php:103
 msgid "FTP / SFTP Backup"
 msgstr "FTP / SFTP Backup"
 
+#: admin/views/settings.php:103
 msgid "Upload your backups to any FTP or SFTP server automatically."
 msgstr "Backups automatisch auf jeden FTP- oder SFTP-Server hochladen."
 
+#: admin/views/settings.php:110
 msgid "General Settings"
 msgstr "Allgemeine Einstellungen"
 
+#: admin/views/settings.php:113
 msgid "Maximum Backups to Keep"
 msgstr "Maximale Anzahl zu behaltender Backups"
 
+#: admin/views/settings.php:115
 msgid "Oldest backups are deleted automatically when this limit is exceeded."
 msgstr "Die ältesten Backups werden automatisch gelöscht, wenn dieses Limit überschritten wird."
 
+#: admin/views/settings.php:118
 msgid "ZIP Chunk Size (MB)"
 msgstr "ZIP-Chunk-Größe (MB)"
 
+#. translators: %d: auto-calculated chunk size in MB
+#: admin/views/settings.php:126
+#, php-format
 msgid "Auto-calculated: %d MB"
 msgstr "Automatisch berechnet: %d MB"
 
+#: admin/views/settings.php:129
 msgid "Reset to auto"
 msgstr "Auf automatisch zurücksetzen"
 
+#: admin/class-wpbn-admin.php:264
 msgid "↺ Recalculate"
 msgstr "↺ Neu berechnen"
 
+#: admin/views/settings.php:133
 msgid "Recalculate"
 msgstr "Neu berechnen"
 
+#: admin/views/settings.php:135
 msgid "Maximum total file size processed per ZIP request. Auto-calculated based on your server's available memory."
 msgstr "Maximale Gesamtdateigröße pro ZIP-Anfrage. Automatisch basierend auf dem verfügbaren Serverspeicher berechnet."
 
+#: admin/views/settings.php:144
 msgid "Files Per Chunk"
 msgstr "Dateien pro Chunk"
 
+#: admin/views/settings.php:147
 msgid "Auto:"
 msgstr "Automatisch:"
 
+#: admin/views/settings.php:147
 msgid "files"
 msgstr "Dateien"
 
+#: admin/views/settings.php:152
 msgid "Override"
 msgstr "Überschreiben"
 
+#: admin/views/settings.php:159
 msgid "Auto-calculated from chunk size. Override only if you need a custom value."
 msgstr "Automatisch aus der Chunk-Größe berechnet. Nur überschreiben, wenn ein benutzerdefinierter Wert benötigt wird."
 
+#: admin/views/settings.php:162
 msgid "Backup Encryption"
 msgstr "Backup-Verschlüsselung"
 
+#: admin/views/settings.php:165
 msgid "Enable AES-256 encryption for all backups"
 msgstr "AES-256-Verschlüsselung für alle Backups aktivieren"
 
-msgid "When enabled, <code>database.sql</code> inside each backup ZIP is encrypted. The password is stored securely using your WordPress secret keys."
-msgstr "Wenn aktiviert, wird <code>database.sql</code> in jedem Backup-ZIP verschlüsselt. Das Passwort wird sicher mit Ihren WordPress-Geheimschlüsseln gespeichert."
-
+#: admin/views/settings.php:172
 msgid "Encryption Password"
 msgstr "Verschlüsselungspasswort"
 
+#: admin/views/settings.php:173
 msgid "(saved — enter new to change)"
 msgstr "(gespeichert — neues eingeben zum Ändern)"
 
+#: admin/views/settings.php:173
 msgid "Enter a strong password"
 msgstr "Sicheres Passwort eingeben"
 
+#: admin/views/settings.php:178
 msgid "If you lose this password, encrypted backups cannot be restored."
 msgstr "Wenn Sie dieses Passwort verlieren, können verschlüsselte Backups nicht wiederhergestellt werden."
 
+#: admin/views/settings.php:207
 msgid "Email Notifications"
 msgstr "E-Mail-Benachrichtigungen"
 
+#: admin/views/settings.php:207
 msgid "Get notified by email on backup success or failure. Includes error details for quick diagnosis."
 msgstr "Bei Backup-Erfolg oder -Fehler per E-Mail benachrichtigt werden. Enthält Fehlerdetails zur schnellen Diagnose."
 
+#: admin/views/settings.php:214
 msgid "Excluded Folders"
 msgstr "Ausgeschlossene Ordner"
 
+#: admin/views/settings.php:215
 msgid "Select folders to exclude from backups. The backup folder is already excluded automatically."
 msgstr "Ordner auswählen, die von Backups ausgeschlossen werden. Der Backup-Ordner ist bereits automatisch ausgeschlossen."
 
+#: admin/views/settings.php:218
 msgid "Cache directories"
 msgstr "Cache-Verzeichnisse"
 
+#: includes/class-wpbn-backup.php:799
 msgid "General cache — W3TC, WP Super Cache, WP Rocket"
 msgstr "Allgemeiner Cache — W3TC, WP Super Cache, WP Rocket"
 
+#: includes/class-wpbn-backup.php:800
 msgid "Uploads cache — various plugins"
 msgstr "Uploads-Cache — verschiedene Plugins"
 
+#: includes/class-wpbn-backup.php:801
 msgid "Divi cache"
 msgstr "Divi-Cache"
 
+#: includes/class-wpbn-backup.php:803
 msgid "Breeze cache"
 msgstr "Breeze-Cache"
 
+#: includes/class-wpbn-backup.php:802
 msgid "WP-Optimize cache"
 msgstr "WP-Optimize-Cache"
 
+#: admin/views/settings.php:249
 msgid "No folders selected yet."
 msgstr "Noch keine Ordner ausgewählt."
 
+#: admin/class-wpbn-admin.php:265
+#: admin/views/main.php:102
+#: admin/views/settings.php:254
 msgid "Loading…"
 msgstr "Wird geladen…"
 
+#: admin/views/settings.php:266
 msgid "Access and restore your backups even when WordPress is completely broken — directly from your browser, no admin panel needed."
 msgstr "Greifen Sie auf Ihre Backups zu und stellen Sie sie wieder her, auch wenn WordPress komplett beschädigt ist — direkt aus Ihrem Browser, kein Admin-Panel erforderlich."
 
+#: admin/class-wpbn-admin.php:253
+#: admin/views/settings.php:275
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
 
+#: admin/views/history.php:55
 msgid "Backup History & Statistics"
 msgstr "Backup-Verlauf & Statistiken"
 
+#: admin/views/history.php:56
 msgid "View backup records, charts and manage files"
 msgstr "Backup-Einträge und Diagramme anzeigen, Dateien verwalten"
 
+#: admin/views/history.php:63
 msgid "No backups found."
 msgstr "Keine Backups gefunden."
 
+#: admin/views/history.php:70
 msgid "Total Records"
 msgstr "Gesamteinträge"
 
+#: admin/views/history.php:71
 msgid "Successful"
 msgstr "Erfolgreich"
 
+#: admin/views/history.php:73
 msgid "Total Size"
 msgstr "Gesamtgröße"
 
+#. translators: %d: number of unregistered backup files
+#: admin/views/history.php:82
+#, php-format
 msgid "%d unregistered backup file found."
 msgid_plural "%d unregistered backup files found."
 msgstr[0] "%d nicht registrierte Backup-Datei gefunden."
 msgstr[1] "%d nicht registrierte Backup-Dateien gefunden."
 
+#: admin/views/history.php:84
 msgid "ZIP file exists on server but has no database record. Use \"Register\" to add it."
 msgstr "ZIP-Datei ist auf dem Server vorhanden, hat aber keinen Datenbankeintrag. Verwenden Sie \"Registrieren\", um sie hinzuzufügen."
 
+#: admin/class-wpbn-admin.php:278
+#: admin/class-wpbn-admin.php:424
+#: admin/views/history.php:148
 msgid "Duration"
 msgstr "Dauer"
 
+#: admin/views/history.php:138
 msgid "Backup List"
 msgstr "Backup-Liste"
 
+#: admin/views/history.php:151
 msgid "Notes"
 msgstr "Notizen"
 
+#: admin/views/history.php:149
+#: admin/views/logs.php:83
 msgid "Type"
 msgstr "Typ"
 
+#: admin/views/history.php:154
 msgid "Date"
 msgstr "Datum"
 
+#: admin/views/history.php:161
 msgid "Drive Only"
 msgstr "Nur Drive"
 
+#: admin/views/history.php:164
 msgid "Deleted"
 msgstr "Gelöscht"
 
+#: admin/views/history.php:165
 msgid "S3 only"
 msgstr "Nur S3"
 
+#: admin/views/history.php:166
 msgid "Wasabi only"
 msgstr "Nur Wasabi"
 
+#: admin/views/history.php:167
 msgid "Dropbox only"
 msgstr "Nur Dropbox"
 
+#: admin/views/history.php:170
 msgid "Multi-cloud"
 msgstr "Multi-Cloud"
 
+#: admin/views/history.php:171
 msgid "Unregistered"
 msgstr "Nicht registriert"
 
+#: admin/views/history.php:174
 msgid "Manual"
 msgstr "Manuell"
 
+#: admin/views/history.php:175
 msgid "Automatic"
 msgstr "Automatisch"
 
+#: admin/views/history.php:194
 msgid "file deleted, record kept"
 msgstr "Datei gelöscht, Eintrag behalten"
 
+#: admin/class-wpbn-admin.php:268
+#: admin/views/history.php:225
 msgid "Register"
 msgstr "Registrieren"
 
+#: admin/views/history.php:240
 msgid "Not local"
 msgstr "Nicht lokal"
 
+#: admin/views/logs.php:4
+#: includes/class-wpbn-ajax.php:75
+#: includes/class-wpbn-ajax.php:354
+#: includes/class-wpbn-ajax.php:393
 msgid "Permission denied."
 msgstr "Zugriff verweigert."
 
+#: includes/class-wpbn-ajax.php:78
+#: includes/class-wpbn-ajax.php:357
+#: includes/class-wpbn-ajax.php:396
 msgid "Security check failed."
 msgstr "Sicherheitsprüfung fehlgeschlagen."
 
+#: includes/class-wpbn-ajax.php:361
+#: includes/class-wpbn-ajax.php:400
 msgid "Invalid backup ID."
 msgstr "Ungültige Backup-ID."
 
+#: includes/class-wpbn-ajax.php:367
 msgid "Backup not found."
 msgstr "Backup nicht gefunden."
 
+#: includes/class-wpbn-ajax.php:370
 msgid "Backup file not found on disk."
 msgstr "Backup-Datei nicht auf dem Datenträger gefunden."
 
-msgid "Installer template not found."
-msgstr "Installer-Vorlage nicht gefunden."
-
+#: admin/class-wpbn-admin.php:249
+#: admin/views/main.php:133
 msgid "Calculating…"
 msgstr "Wird berechnet…"
 
+#: admin/class-wpbn-admin.php:250
 msgid "Could not calculate"
 msgstr "Konnte nicht berechnen"
 
+#: admin/class-wpbn-admin.php:251
 msgid "✅ Settings saved!"
 msgstr "✅ Einstellungen gespeichert!"
 
+#: admin/class-wpbn-admin.php:252
+#: admin/class-wpbn-admin.php:300
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
+#: admin/class-wpbn-admin.php:254
 msgid "Save failed"
 msgstr "Speichern fehlgeschlagen"
 
+#: admin/class-wpbn-admin.php:255
 msgid "⏳ Cleaning…"
 msgstr "⏳ Wird bereinigt…"
 
+#: admin/class-wpbn-admin.php:256
+#: admin/views/main.php:211
 msgid "🧹 Clean Temp Files"
 msgstr "🧹 Temporäre Dateien bereinigen"
 
+#: admin/class-wpbn-admin.php:257
 msgid "No temp files found to clean."
 msgstr "Keine temporären Dateien zum Bereinigen gefunden."
 
+#: admin/class-wpbn-admin.php:258
 msgid "❌ Request failed."
 msgstr "❌ Anfrage fehlgeschlagen."
 
+#: admin/class-wpbn-admin.php:259
+#: admin/class-wpbn-admin.php:400
+#: admin/views/main.php:23
 msgid "No backups yet."
 msgstr "Noch keine Backups."
 
+#: admin/class-wpbn-admin.php:260
 msgid "✅ Complete"
 msgstr "✅ Abgeschlossen"
 
+#: admin/class-wpbn-admin.php:261
 msgid "❌ Failed"
 msgstr "❌ Fehlgeschlagen"
 
+#: admin/class-wpbn-admin.php:262
 msgid "⏳ Pending"
 msgstr "⏳ Ausstehend"
 
-msgid "Testing…"
-msgstr "Wird getestet…"
-
-msgid "🧪 Test Connection"
-msgstr "🧪 Verbindung testen"
-
-msgid "❌ Server error"
-msgstr "❌ Serverfehler"
-
-msgid "❌ Failed to load."
-msgstr "❌ Laden fehlgeschlagen."
-
+#: admin/class-wpbn-admin.php:267
 msgid "Error: "
 msgstr "Fehler: "
 
+#: admin/class-wpbn-admin.php:275
 msgid "Unknown error"
 msgstr "Unbekannter Fehler"
 
-msgid "⏳ Starting…"
-msgstr "⏳ Wird gestartet…"
-
-msgid "✅ Backup started."
-msgstr "✅ Backup gestartet."
-
-msgid "An error occurred."
-msgstr "Ein Fehler ist aufgetreten."
-
-msgid "▶ Run Now"
-msgstr "▶ Jetzt ausführen"
-
+#: admin/class-wpbn-admin.php:411
 msgid "Last backup"
 msgstr "Letztes Backup"
 
-msgid "Scheduled backup"
-msgstr "Geplantes Backup"
-
-msgid "Next backup"
-msgstr "Nächstes Backup"
-
+#: admin/class-wpbn-admin.php:279
+#: admin/class-wpbn-admin.php:432
 msgid "+ New Backup"
 msgstr "+ Neues Backup"
 
+#: admin/class-wpbn-admin.php:183
+#: admin/class-wpbn-admin.php:280
+#: admin/class-wpbn-admin.php:433
+#: admin/class-wpbn-ui.php:101
 msgid "History"
 msgstr "Verlauf"
 
+#: admin/class-wpbn-admin.php:462
 msgid "14-day free trial &nbsp;&middot;&nbsp; No credit card required &nbsp;&mdash;&nbsp; All plans include all features"
 msgstr "14-tägige kostenlose Testphase &nbsp;&middot;&nbsp; Keine Kreditkarte erforderlich &nbsp;&mdash;&nbsp; Alle Pläne beinhalten alle Funktionen"
 
+#: admin/class-wpbn-admin.php:281
 msgid "⏳ Exporting database and building file list…"
 msgstr "⏳ Datenbank wird exportiert und Dateiliste wird erstellt…"
 
+#: admin/class-wpbn-admin.php:282
 msgid "⏳ Adding files to ZIP…"
 msgstr "⏳ Dateien werden zum ZIP hinzugefügt…"
 
-msgid "☁️ Uploading to cloud storage…"
-msgstr "☁️ Wird in den Cloud-Speicher hochgeladen…"
-
+#: admin/class-wpbn-admin.php:283
 msgid "⏳ Connection lost — backup continues in background. You can close this page safely."
 msgstr "⏳ Verbindung unterbrochen — Backup läuft im Hintergrund weiter. Sie können diese Seite sicher schließen."
 
+#: admin/class-wpbn-admin.php:284
 msgid "Server connection lost (init)."
 msgstr "Serververbindung unterbrochen (Init)."
 
+#: admin/class-wpbn-admin.php:285
 msgid "✅ Backup complete!"
 msgstr "✅ Backup abgeschlossen!"
 
+#: admin/class-wpbn-admin.php:286
 msgid "✅ Backup completed."
 msgstr "✅ Backup abgeschlossen."
 
+#: admin/class-wpbn-admin.php:287
 msgid "Are you sure you want to delete this backup? The file will be removed from the server but the record will remain in history."
 msgstr "Sind Sie sicher, dass Sie dieses Backup löschen möchten? Die Datei wird vom Server entfernt, der Eintrag bleibt jedoch im Verlauf erhalten."
 
+#: admin/class-wpbn-admin.php:288
 msgid "🗑 Deleted"
 msgstr "🗑 Gelöscht"
 
-msgid "⏳ Uploading…"
-msgstr "⏳ Wird hochgeladen…"
-
-msgid "☁️ Drive only"
-msgstr "☁️ Nur Drive"
-
-msgid "☁️ OneDrive only"
-msgstr "☁️ Nur OneDrive"
-
-msgid "Disconnect Dropbox? You will need to re-authorize to upload backups."
-msgstr "Dropbox trennen? Sie müssen sich erneut autorisieren, um Backups hochzuladen."
-
-msgid "Disconnect OneDrive? You will need to re-authorize to upload backups."
-msgstr "OneDrive trennen? Sie müssen sich erneut autorisieren, um Backups hochzuladen."
-
-msgid "Disconnect Google Drive? You will need to re-authorize to upload backups."
-msgstr "Google Drive trennen? Sie müssen sich erneut autorisieren, um Backups hochzuladen."
-
+#: admin/class-wpbn-admin.php:295
 msgid "⚠️ Previous backup stopped unexpectedly."
 msgstr "⚠️ Vorheriges Backup wurde unerwartet gestoppt."
 
+#: admin/class-wpbn-admin.php:296
 msgid "Reason:"
 msgstr "Grund:"
 
+#: admin/class-wpbn-admin.php:297
 msgid "You can start a new backup."
 msgstr "Sie können ein neues Backup starten."
 
+#: admin/class-wpbn-admin.php:298
 msgid "Backup failed."
 msgstr "Backup fehlgeschlagen."
 
+#: admin/views/logs.php:44
 msgid "Activity Logs"
 msgstr "Aktivitätsprotokolle"
 
+#: admin/views/logs.php:45
 msgid "Per-backup log entries for debugging and audit"
 msgstr "Protokolleinträge pro Backup zur Fehlersuche und Prüfung"
 
+#: admin/views/logs.php:53
 msgid "Keep logs for last"
 msgstr "Protokolle für die letzten behalten"
 
+#: admin/views/logs.php:57
 msgid "backups"
 msgstr "Backups"
 
+#: admin/views/logs.php:76
 msgid "Backup Logs"
 msgstr "Backup-Protokolle"
 
+#: admin/views/logs.php:86
 msgid "Log entries"
 msgstr "Protokolleinträge"
 
+#: admin/views/logs.php:117
 msgid "warn"
 msgstr "Warng."
 
+#: admin/views/logs.php:120
 msgid "err"
 msgstr "Fehler"
 
+#: admin/views/logs.php:68
 msgid "No log entries yet. Run a backup to start collecting logs."
 msgstr "Noch keine Protokolleinträge. Erstellen Sie ein Backup, um Protokolle zu sammeln."
 
+#: admin/views/logs.php:128
 msgid "No log entries."
 msgstr "Keine Protokolleinträge."
 
+#: admin/views/logs.php:156
 msgid "System Logs"
 msgstr "Systemprotokolle"
 
+#: admin/views/logs.php:157
 msgid "(not tied to a specific backup)"
 msgstr "(nicht mit einem bestimmten Backup verknüpft)"
 
+#: admin/views/logs.php:164
 msgid "Level"
 msgstr "Ebene"
 
-msgid "Show logs"
-msgstr "Protokolle anzeigen"
-
-msgid "Hide logs"
-msgstr "Protokolle ausblenden"
-
+#: admin/class-wpbn-admin.php:184
+#: admin/class-wpbn-ui.php:102
 msgid "Logs"
 msgstr "Protokolle"
 
+#: includes/class-wpbn-ajax.php:702
 msgid "Saved."
 msgstr "Gespeichert."
 
+#: admin/views/logs.php:163
 msgid "Time"
 msgstr "Zeit"
 
+#: admin/views/logs.php:165
 msgid "Message"
 msgstr "Nachricht"
 
+#: admin/class-wpbn-admin.php:302
 msgid "Last backup:"
 msgstr "Letztes Backup:"
 
+#: admin/class-wpbn-admin.php:303
 msgid "today"
 msgstr "heute"
 
+#. translators: %d: number of days
+#: admin/class-wpbn-admin.php:305
+#, php-format
 msgid "%d day ago"
 msgstr "vor %d Tag"
 
+#. translators: %d: number of days
+#: admin/class-wpbn-admin.php:307
+#, php-format
 msgid "%d days ago"
 msgstr "vor %d Tagen"
 
+#: admin/class-wpbn-admin.php:308
 msgid "Plugins changed"
 msgstr "Plugins geändert"
 
+#: admin/class-wpbn-admin.php:309
 msgid "Themes changed"
 msgstr "Themes geändert"
 
+#: admin/class-wpbn-admin.php:310
 msgid "New uploads"
 msgstr "Neue Uploads"
 
+#: admin/views/main.php:60
 msgid "Dismiss"
 msgstr "Schließen"
 
 #. translators: 1: files processed, 2: total files, 3: percentage
-#: admin/class-wpbn-admin.php
+#: admin/class-wpbn-admin.php:325
 msgid "{offset} / {total} files ({percent}%)"
-msgstr ""
+msgstr "{offset} / {total} Dateien ({percent}%)"
 
+#: admin/class-wpbn-admin.php:133
 msgid "Nota Backup & Restore — security warning:"
-msgstr ""
+msgstr "Nota Backup & Restore — Sicherheitswarnung:"
 
+#: admin/class-wpbn-admin.php:134
 msgid "Leftover installer/migration files were found in your site root. They may expose your database and should be removed:"
-msgstr ""
+msgstr "Im Stammverzeichnis Ihrer Website wurden übrig gebliebene Installer-/Migrationsdateien gefunden. Sie können Ihre Datenbank offenlegen und sollten entfernt werden:"
 
+#: admin/class-wpbn-admin.php:137
 msgid "Delete files safely"
-msgstr ""
+msgstr "Dateien sicher löschen"
 
+#: admin/class-wpbn-admin.php:138
 msgid "Ignore"
-msgstr ""
+msgstr "Ignorieren"
 
+#: admin/class-wpbn-admin.php:157
 msgid "The listed files will be permanently deleted from the site root. Continue?"
-msgstr ""
+msgstr "Die aufgeführten Dateien werden dauerhaft aus dem Stammverzeichnis gelöscht. Fortfahren?"
 
+#: admin/class-wpbn-admin.php:154
+#: admin/class-wpbn-admin.php:162
 msgid "Request failed."
-msgstr ""
+msgstr "Anfrage fehlgeschlagen."
 
+#. translators: %s: comma-separated list of filenames
+#: includes/class-wpbn-ajax.php:60
+#, php-format
 msgid "Could not delete: %s — check file permissions."
-msgstr ""
+msgstr "Konnte nicht gelöscht werden: %s — prüfen Sie die Dateiberechtigungen."
 
+#: admin/class-wpbn-admin.php:317
 msgid "Happy with the backup? A quick review on WordPress.org means a lot — thank you!"
 msgstr "Zufrieden mit dem Backup? Eine kurze Bewertung auf WordPress.org bedeutet uns sehr viel — danke!"
 
+#: admin/class-wpbn-admin.php:346
 msgid "You've been using <strong>Nota Backup & Restore</strong> for 2 weeks — if it's been reliable for you, a quick review on WordPress.org would mean a lot. Thank you!"
 msgstr "Sie verwenden Nota Backup & Restore seit 2 Wochen — wenn es zuverlässig für Sie war, würde uns eine kurze Bewertung auf WordPress.org sehr freuen. Danke!"
+
+#: admin/class-wpbn-admin.php:289
+#: admin/views/main.php:265
+#: admin/views/main.php:269
+msgid "Delete"
+msgstr "Löschen"
+
+#: admin/class-wpbn-ui.php:111
+msgid "PRO"
+msgstr "PRO"
+
+#: admin/class-wpbn-ui.php:153
+msgid "DB Only"
+msgstr "Nur Datenbank"
+
+#. translators: %s: date and time of the next scheduled backup
+#: admin/class-wpbn-ui.php:174
+#, php-format
+msgid "Next backup: %s"
+msgstr "Nächste Sicherung: %s"
+
+#: admin/class-wpbn-ui.php:179
+#: admin/class-wpbn-ui.php:180
+msgid "Backups in the last 30 days"
+msgstr "Sicherungen der letzten 30 Tage"
+
+#: admin/class-wpbn-ui.php:183
+msgid "Scheduled"
+msgstr "Geplant"
+
+#: admin/views/history.php:168
+msgid "OneDrive only"
+msgstr "Nur OneDrive"
+
+#: admin/views/history.php:169
+msgid "FTP only"
+msgstr "Nur FTP"
+
+#: admin/views/history.php:235
+msgid "SQLite DB"
+msgstr "SQLite-DB"
+
+#. translators: %s: human-readable time difference, e.g. "2 hours"
+#: admin/views/main.php:19
+#, php-format
+msgid "Last backup %s ago"
+msgstr "Letzte Sicherung vor %s"
+
+#. Plugin URI of the plugin
+#: nota-backup-restore.php
+msgid "https://www.wp-nota.com"
+msgstr "https://www.wp-nota.com"
+
+#. Description of the plugin
+#: nota-backup-restore.php
+msgid "Full site backup plugin. Backup files + database with one click. Cloud storage and restore features available in the premium version."
+msgstr "Plugin zur vollständigen Website-Sicherung. Sichern Sie Dateien + Datenbank mit einem Klick. Cloud-Speicher und Wiederherstellung sind in der Premium-Version verfügbar."
+
+#. Author of the plugin
+#: nota-backup-restore.php
+msgid "wp-nota.com"
+msgstr "wp-nota.com"
+
+#. Author URI of the plugin
+#: nota-backup-restore.php
+msgid "https://wp-nota.com"
+msgstr "https://wp-nota.com"
+
+#. translators: 1: coupon code
+#: admin/class-wpbn-admin.php:49
+#, php-format
+msgid "<strong>Black Friday is coming:</strong> 40%% off your first year of Nota Backup &amp; Restore Pro with code <code>%1$s</code> — 27 Nov to 1 Dec."
+msgstr "<strong>Black Friday steht bevor:</strong> 40 %% Rabatt auf das erste Jahr von Nota Backup &amp; Restore Pro mit dem Code <code>%1$s</code> — 27. Nov. bis 1. Dez."
+
+#. translators: 1: coupon code
+#: admin/class-wpbn-admin.php:57
+#, php-format
+msgid "<strong>Black Friday:</strong> 40%% off your first year of Nota Backup &amp; Restore Pro with code <code>%1$s</code> — until 1 Dec."
+msgstr "<strong>Black Friday:</strong> 40 %% Rabatt auf das erste Jahr von Nota Backup &amp; Restore Pro mit dem Code <code>%1$s</code> — bis 1. Dez."
+
+#: admin/class-wpbn-admin.php:65
+msgid "See Pro features"
+msgstr "Pro-Funktionen ansehen"
+
+#: admin/class-wpbn-admin.php:266
+msgid "Failed to load."
+msgstr "Laden fehlgeschlagen."
+
+#: admin/class-wpbn-admin.php:269
+msgid "⬇ Download"
+msgstr "⬇ Herunterladen"
+
+#: admin/class-wpbn-admin.php:271
+msgid "📦 ZIP File"
+msgstr "📦 ZIP-Datei"
+
+#: admin/class-wpbn-admin.php:272
+msgid "🔧 Installer PHP"
+msgstr "🔧 Installer-PHP"
+
+#: admin/class-wpbn-admin.php:273
+msgid "↩ Actions"
+msgstr "↩ Aktionen"
+
+#: admin/class-wpbn-admin.php:274
+msgid "↩ Restore"
+msgstr "↩ Wiederherstellen"
+
+#: admin/class-wpbn-admin.php:299
+msgid "Are you sure you want to remove encryption? The saved password will be deleted."
+msgstr "Möchten Sie die Verschlüsselung wirklich entfernen? Das gespeicherte Passwort wird gelöscht."
+
+#: admin/class-wpbn-admin.php:301
+msgid "✅ Saved"
+msgstr "✅ Gespeichert"
+
+#: admin/class-wpbn-admin.php:311
+#: admin/views/history.php:111
+msgid "List"
+msgstr "Liste"
+
+#: admin/class-wpbn-admin.php:312
+#: admin/views/history.php:114
+msgid "Calendar"
+msgstr "Kalender"
+
+#: admin/class-wpbn-admin.php:313
+msgid "backup(s)"
+msgstr "Sicherung(en)"
+
+#: admin/class-wpbn-admin.php:314
+msgid "No backups on this day."
+msgstr "An diesem Tag gibt es keine Sicherungen."
+
+#: admin/class-wpbn-admin.php:318
+msgid "Leave a Review"
+msgstr "Bewertung abgeben"
+
+#: admin/class-wpbn-admin.php:319
+msgid "📂 No subdirectories in this folder."
+msgstr "📂 Keine Unterverzeichnisse in diesem Ordner."
+
+#: admin/class-wpbn-admin.php:320
+#: admin/views/main.php:95
+msgid "No items selected — all files will be backed up and exclusion rules apply."
+msgstr "Keine Elemente ausgewählt — alle Dateien werden gesichert und Ausschlussregeln gelten."
+
+#: admin/class-wpbn-admin.php:321
+msgid "Only selected items will be backed up. Exclusion rules are ignored."
+msgstr "Nur ausgewählte Elemente werden gesichert. Ausschlussregeln werden ignoriert."
+
+#: admin/class-wpbn-admin.php:322
+#: admin/views/main.php:83
+msgid "All tables will be backed up."
+msgstr "Alle Tabellen werden gesichert."
+
+#: admin/class-wpbn-admin.php:323
+msgid "Only selected tables will be backed up."
+msgstr "Nur ausgewählte Tabellen werden gesichert."
+
+#: admin/class-wpbn-admin.php:349
+msgid "★ Leave a Review"
+msgstr "★ Bewertung abgeben"
+
+#: admin/class-wpbn-admin.php:352
+msgid "Remind me later"
+msgstr "Später erinnern"
+
+#: admin/views/history.php:235
+#: admin/views/main.php:262
+msgid "ZIP File"
+msgstr "ZIP-Datei"
+
+#: admin/views/history.php:236
+#: admin/views/main.php:263
+msgid "Installer PHP"
+msgstr "Installer-PHP"
+
+#: admin/views/logs.php:59
+msgid "Save"
+msgstr "Speichern"
+
+#: admin/views/main.php:85
+#: admin/views/main.php:97
+msgid "Select All"
+msgstr "Alle auswählen"
+
+#: admin/views/main.php:86
+#: admin/views/main.php:98
+msgid "Deselect All"
+msgstr "Auswahl aufheben"
+
+#: admin/views/main.php:145
+msgid "Archive format:"
+msgstr "Archivformat:"
+
+#: admin/views/main.php:145
+msgid "ZIP"
+msgstr "ZIP"
+
+#. translators: %s: upgrade URL
+#: admin/views/main.php:148
+#, php-format
+msgid "SQLite format (faster, smaller files, supports incremental updates) is available in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a>."
+msgstr "Das SQLite-Format (schneller, kleinere Dateien, inkrementelle Updates) ist in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a> verfügbar."
+
+#: admin/views/main.php:177
+msgid "PDO_SQLite"
+msgstr "PDO_SQLite"
+
+#: admin/views/main.php:177
+msgid "Available"
+msgstr "Verfügbar"
+
+#: admin/views/main.php:177
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: admin/views/main.php:178
+msgid "WP-CLI"
+msgstr "WP-CLI"
+
+#: admin/views/settings.php:61
+#: admin/views/settings.php:271
+msgid "Staging"
+msgstr "Staging"
+
+#. translators: <code> tags are intentional HTML
+#: admin/views/settings.php:169
+msgid "When enabled, the database and <code>wp-config.php</code> inside each backup are encrypted. The password is stored securely using your WordPress secret keys."
+msgstr "Wenn aktiviert, werden die Datenbank und <code>wp-config.php</code> in jeder Sicherung verschlüsselt. Das Passwort wird sicher mit Ihren WordPress-Geheimschlüsseln gespeichert."
+
+#. translators: %d: minimum number of characters
+#: admin/views/settings.php:176
+#, php-format
+msgid "Use at least %d characters. A long passphrase is stronger than a short complex password."
+msgstr "Verwenden Sie mindestens %d Zeichen. Eine lange Passphrase ist sicherer als ein kurzes komplexes Passwort."
+
+#: admin/views/settings.php:180
+msgid "Remove Encryption"
+msgstr "Verschlüsselung entfernen"
+
+#: admin/views/settings.php:185
+msgid "Archive Format"
+msgstr "Archivformat"
+
+#: admin/views/settings.php:188
+msgid "ZIP (Standard)"
+msgstr "ZIP (Standard)"
+
+#: admin/views/settings.php:192
+msgid "SQLite"
+msgstr "SQLite"
+
+#. translators: %s: upgrade URL
+#: admin/views/settings.php:196
+#, php-format
+msgid "SQLite format is faster, creates smaller files, and supports incremental updates. Available in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a>."
+msgstr "Das SQLite-Format ist schneller, erzeugt kleinere Dateien und unterstützt inkrementelle Updates. Verfügbar in <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Pro</a>."
+
+#: admin/views/settings.php:236
+msgid "Server config files"
+msgstr "Server-Konfigurationsdateien"
+
+#: admin/views/settings.php:240
+msgid "Skip .ini files in WordPress root (php.ini, .user.ini, etc.)"
+msgstr ".ini-Dateien im WordPress-Stammverzeichnis überspringen (php.ini, .user.ini usw.)"
+
+#: admin/views/settings.php:243
+msgid "These files contain server-specific PHP settings and can break the site after migration. Files inside wp-content/ are not affected."
+msgstr "Diese Dateien enthalten serverspezifische PHP-Einstellungen und können die Website nach einer Migration beschädigen. Dateien in wp-content/ sind nicht betroffen."
+
+#: admin/views/settings.php:271
+msgid "Create a full staging copy of your live site with one click. Test plugins, themes or major changes safely — then push to live when ready."
+msgstr "Erstellen Sie mit einem Klick eine vollständige Staging-Kopie Ihrer Live-Website. Testen Sie Plugins, Themes oder größere Änderungen sicher — und übertragen Sie sie live, wenn alles bereit ist."
+
+#: includes/class-wpbn-ajax.php:309
+msgid "Encryption requires the OpenSSL PHP extension, which is not available on this server."
+msgstr "Die Verschlüsselung erfordert die PHP-Erweiterung OpenSSL, die auf diesem Server nicht verfügbar ist."
+
+#: includes/class-wpbn-ajax.php:314
+msgid "The encryption password cannot contain HTML tags, line breaks, tabs or leading/trailing spaces."
+msgstr "Das Verschlüsselungspasswort darf keine HTML-Tags, Zeilenumbrüche, Tabulatoren oder führende/nachgestellte Leerzeichen enthalten."
+
+#. translators: %d: minimum number of characters
+#: includes/class-wpbn-ajax.php:319
+#, php-format
+msgid "The encryption password must be at least %d characters long."
+msgstr "Das Verschlüsselungspasswort muss mindestens %d Zeichen lang sein."
+
+#: includes/class-wpbn-ajax.php:328
+msgid "Enter an encryption password to enable encryption."
+msgstr "Geben Sie ein Verschlüsselungspasswort ein, um die Verschlüsselung zu aktivieren."
+
+#: includes/class-wpbn-backup.php:765
+msgid "Encryption is enabled, but the OpenSSL PHP extension is not available. The backup was stopped so it is not saved unencrypted. Enable OpenSSL or turn off encryption in Settings."
+msgstr "Die Verschlüsselung ist aktiviert, aber die PHP-Erweiterung OpenSSL ist nicht verfügbar. Die Sicherung wurde gestoppt, damit sie nicht unverschlüsselt gespeichert wird. Aktivieren Sie OpenSSL oder schalten Sie die Verschlüsselung in den Einstellungen aus."
+
+#: includes/class-wpbn-backup.php:768
+msgid "Encryption is enabled, but no encryption password is set. The backup was stopped so it is not saved unencrypted. Set a password or turn off encryption in Settings."
+msgstr "Die Verschlüsselung ist aktiviert, aber es ist kein Verschlüsselungspasswort festgelegt. Die Sicherung wurde gestoppt, damit sie nicht unverschlüsselt gespeichert wird. Legen Sie in den Einstellungen ein Passwort fest oder schalten Sie die Verschlüsselung aus."
+
+#: includes/class-wpbn-backup.php:770
+msgid "Encryption is enabled, but the saved encryption password could not be read (for example, the WordPress security keys in wp-config.php changed). The backup was stopped so it is not saved unencrypted. Enter the password again in Settings."
+msgstr "Die Verschlüsselung ist aktiviert, aber das gespeicherte Verschlüsselungspasswort konnte nicht gelesen werden (zum Beispiel, weil sich die WordPress-Sicherheitsschlüssel in wp-config.php geändert haben). Die Sicherung wurde gestoppt, damit sie nicht unverschlüsselt gespeichert wird. Geben Sie das Passwort in den Einstellungen erneut ein."
