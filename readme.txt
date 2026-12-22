@@ -4,7 +4,7 @@ Tags: backup, database backup, restore, migration, clone
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -211,6 +211,10 @@ Note: The Pro version (distributed separately, not hosted on WordPress.org) conn
 6. Exclusions — skip cache folders, server config files or any custom path.
 
 == Changelog ==
+
+= 2.4.1 =
+* Improvement: "Upgrade to Pro" links now say which screen they were opened from, so we can see which Pro features people are most interested in. Nothing is sent unless you click a link.
+* Improvement: Clearer description of the WP-CLI commands.
 
 = 2.4.0 =
 * Security: Stronger backup encryption — the password is now turned into a key with PBKDF2-SHA256 (600,000 rounds) and a random salt per file, so a leaked backup is far harder to brute-force. Encrypted files also carry an integrity check (HMAC): a wrong password or a damaged/modified file is reported clearly instead of restoring corrupted data. Backups made with earlier versions still restore normally.
