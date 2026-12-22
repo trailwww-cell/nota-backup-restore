@@ -1,7 +1,6 @@
 <?php
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- template-local variables included from a class method, not true globals
 if ( ! defined( 'ABSPATH' ) ) exit;
-$wpbn_upgrade_url = wpbn_upgrade_url();
 
 // ── Hero data ────────────────────────────────────────────────────────────
 global $wpdb;
@@ -43,7 +42,7 @@ WPBN_UI::header( array(
    <strong>Nota Backup &amp; Restore — <?php esc_html_e( 'Free', 'nota-backup-restore' ); ?></strong>
    <p style="margin:2px 0 0;font-size:13px;color:#5E6B80;"><?php esc_html_e( 'Cloud storage, restore wizard, scheduled backups & more require the premium version.', 'nota-backup-restore' ); ?></p>
   </div>
-  <a href="<?php echo esc_url( $wpbn_upgrade_url ); ?>" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><?php esc_html_e( 'Upgrade to Pro', 'nota-backup-restore' ); ?> &#x2192;</a>
+  <a href="<?php echo esc_url( wpbn_upgrade_url( 'main-banner' ) ); ?>" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><?php esc_html_e( 'Upgrade to Pro', 'nota-backup-restore' ); ?> &#x2192;</a>
  </div>
 
  <div class="wpbn-grid">
@@ -120,7 +119,7 @@ WPBN_UI::header( array(
       <div style="flex:1;">
        <strong><?php esc_html_e( 'Cloud Storage', 'nota-backup-restore' ); ?></strong> &mdash; <?php esc_html_e( 'Upload backups to Google Drive, S3, Wasabi, Dropbox, OneDrive or FTP.', 'nota-backup-restore' ); ?>
       </div>
-      <a href="<?php echo esc_url( $wpbn_upgrade_url ); ?>" class="wpbn-pro-badge" target="_blank" rel="noopener"><?php esc_html_e( 'Get Pro', 'nota-backup-restore' ); ?></a>
+      <a href="<?php echo esc_url( wpbn_upgrade_url( 'main-cloud' ) ); ?>" class="wpbn-pro-badge" target="_blank" rel="noopener"><?php esc_html_e( 'Get Pro', 'nota-backup-restore' ); ?></a>
      </div>
 
      <div class="mb-3">
@@ -145,7 +144,7 @@ WPBN_UI::header( array(
        <?php esc_html_e( 'Archive format:', 'nota-backup-restore' ); ?> <?php esc_html_e( 'ZIP', 'nota-backup-restore' ); ?>
        <span style="display:block;margin-top:2px;max-width:60ch;"><?php
         /* translators: %s: upgrade URL */
-        printf( wp_kses( __( 'SQLite format (faster, smaller files, supports incremental updates) is available in <a href="%s" target="_blank" rel="noopener">Pro</a>.', 'nota-backup-restore' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ), esc_url( $wpbn_upgrade_url ) );
+        printf( wp_kses( __( 'SQLite format (faster, smaller files, supports incremental updates) is available in <a href="%s" target="_blank" rel="noopener">Pro</a>.', 'nota-backup-restore' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ), esc_url( wpbn_upgrade_url( 'main-sqlite' ) ) );
        ?></span>
       </span>
      </div>
@@ -161,7 +160,7 @@ WPBN_UI::header( array(
  <aside>
   <div class="card">
    <div class="card-header"><?php esc_html_e( 'Auto Backup', 'nota-backup-restore' ); ?>
-    <span class="wpbn-panel-act"><a href="<?php echo esc_url( $wpbn_upgrade_url ); ?>" target="_blank" rel="noopener" class="wpbn-pro-badge"><?php esc_html_e( 'Get Pro', 'nota-backup-restore' ); ?></a></span>
+    <span class="wpbn-panel-act"><a href="<?php echo esc_url( wpbn_upgrade_url( 'main-autobackup' ) ); ?>" target="_blank" rel="noopener" class="wpbn-pro-badge"><?php esc_html_e( 'Get Pro', 'nota-backup-restore' ); ?></a></span>
    </div>
    <div class="card-body">
     <dl class="wpbn-kv"><div><dt><?php esc_html_e( 'Auto Backup', 'nota-backup-restore' ); ?></dt><dd><?php esc_html_e( 'Disabled', 'nota-backup-restore' ); ?></dd></div></dl>
@@ -265,7 +264,7 @@ WPBN_UI::header( array(
         <div class="wpbn-btn-dropdown">
          <button type="button" class="btn btn-outline-secondary btn-sm wpbn-dropdown-toggle wpbn-actions-toggle"><?php echo WPBN_UI::icon( 'undo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Actions', 'nota-backup-restore' ); ?><?php echo WPBN_UI::icon( 'chev' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
          <div class="wpbn-dropdown-menu">
-          <a href="<?php echo esc_url( $wpbn_upgrade_url ); ?>" target="_blank" rel="noopener" class="wpbn-dropdown-item" title="<?php esc_attr_e( 'Restore requires the premium version', 'nota-backup-restore' ); ?>"><?php echo WPBN_UI::icon( 'undo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Restore', 'nota-backup-restore' ); ?> <span class="wpbn-pro-badge">PRO</span></a>
+          <a href="<?php echo esc_url( wpbn_upgrade_url( 'restore-action' ) ); ?>" target="_blank" rel="noopener" class="wpbn-dropdown-item" title="<?php esc_attr_e( 'Restore requires the premium version', 'nota-backup-restore' ); ?>"><?php echo WPBN_UI::icon( 'undo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Restore', 'nota-backup-restore' ); ?> <span class="wpbn-pro-badge">PRO</span></a>
          </div>
         </div>
        <?php endif; ?>

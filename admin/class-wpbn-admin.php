@@ -36,7 +36,7 @@ class WPBN_Admin {
         if ( ! $allowed ) return;
 
         $nonce       = wp_create_nonce( 'wpbn_nonce' );
-        $upgrade_url = wpbn_upgrade_url();
+        $upgrade_url = wpbn_upgrade_url( 'bfcm-notice' );
         ?>
         <div class="notice notice-info wpbn-bfcm-notice" id="wpbn-bfcm-notice" style="display:flex;align-items:center;gap:12px;padding:10px 16px;">
             <span style="font-size:1.2rem;line-height:1;">🎉</span>
@@ -241,7 +241,8 @@ class WPBN_Admin {
             'ajax_url'          => admin_url( 'admin-ajax.php' ),
             'nonce'             => wp_create_nonce( 'wpbn_nonce' ),
             'backup_dir_url'    => WPBN_BACKUP_URL,
-            'upgrade_url'       => wpbn_upgrade_url(),
+            'upgrade_url'       => wpbn_upgrade_url( 'backup-gate' ),
+            'upgrade_url_restore' => wpbn_upgrade_url( 'restore-action' ),
             'db_tables'         => $wpdb->get_col( 'SHOW TABLES' ),
             'review_url'        => 'https://wordpress.org/support/plugin/nota-backup-restore/reviews/#new-post',
             'show_review_prompt' => get_option( 'wpbn_review_dismissed' ) ? false : true,

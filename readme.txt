@@ -21,7 +21,7 @@ The same ZIP also moves your site. Use the free standalone installer to migrate 
 * **Reliable on shared hosting** — chunked processing with configurable files-per-chunk and MB-per-chunk settings
 * **Free migration and cloning** — the standalone installer runs without WordPress and replaces URLs and paths, including inside serialized data
 * **Secure by default** — AES-256 encryption for the database and wp-config.php, unguessable backup file names, and downloads that always go through authenticated admin requests
-* **Scriptable** — full WP-CLI support (`wp nota`) with proper exit codes for servers, cron jobs and CI/CD
+* **Works from the terminal too** — WP-CLI commands (`wp nota`) for developers who prefer the command line
 * **Private** — no account, no sign-up and no external API calls in the free version
 
 https://youtu.be/nnVlipQA4Go
@@ -103,7 +103,7 @@ The installer is a standalone migration tool that runs without WordPress. It is 
 
 = WP-CLI Commands =
 
-Nota Backup & Restore is fully WP-CLI ready. Manage backups straight from the terminal — ideal for servers, automation and CI/CD pipelines. All commands return proper exit codes, so failures stop your scripts.
+Nota Backup & Restore includes WP-CLI commands for developers who prefer the terminal: take a quick backup before a risky change, check what is stored, or generate the migration installer without opening the dashboard. Commands return standard exit codes.
 
 `wp nota backup` — Create a backup.
 * `--type=<full|db|files>` — what to back up (default: full)
@@ -111,7 +111,7 @@ Nota Backup & Restore is fully WP-CLI ready. Manage backups straight from the te
 * `--exclude=<path1,path2>` — exclude files/folders (relative paths resolve against the WordPress root)
 * `--encrypt` — encrypt with the saved AES-256 password
 * `--notes=<text>` — store a note with the backup
-* `--porcelain` — output only the resulting filename (for scripts)
+* `--porcelain` — output only the resulting filename
 
 `wp nota list` — List backups (`--format=table|json|csv|ids`).
 `wp nota info <id>` — Show details for one backup.
@@ -124,7 +124,7 @@ Nota Backup & Restore is fully WP-CLI ready. Manage backups straight from the te
 
 Examples:
 
-`wp nota backup --type=full --notes="nightly"`
+`wp nota backup --type=full --notes="before theme update"`
 `wp nota backup --type=db --tables=wp_posts,wp_postmeta`
 `wp nota backup --exclude=wp-content/uploads/videos,wp-content/cache --encrypt`
 `wp nota list --format=json`

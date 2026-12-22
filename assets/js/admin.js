@@ -390,7 +390,7 @@ jQuery(function($){
                         + '<div class="wpbn-btn-dropdown">'
                         + '<button type="button" class="btn btn-outline-secondary btn-sm wpbn-dropdown-toggle wpbn-actions-toggle">' + uiIcon('undo') + escHtml(plainLabel(wpbn.i18n.btn_actions)) + uiIcon('chev') + '</button>'
                         + '<div class="wpbn-dropdown-menu">'
-                        + '<a href="' + escHtml(wpbn.upgrade_url) + '" target="_blank" rel="noopener" class="wpbn-dropdown-item">'
+                        + '<a href="' + escHtml(wpbn.upgrade_url_restore || wpbn.upgrade_url) + '" target="_blank" rel="noopener" class="wpbn-dropdown-item">'
                         + uiIcon('undo') + escHtml(plainLabel(wpbn.i18n.restore_pro_label)) + ' <span class="wpbn-pro-badge">PRO</span></a>'
                         + '</div></div>';
                 }

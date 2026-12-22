@@ -44,8 +44,22 @@ define( 'WPBN_CHUNK_SIZE',  5 * 1024 * 1024 );
 // second, independent line of defense in case that check is ever bypassed
 // (e.g. a stale opcode cache still running an older, unguarded build).
 if ( ! function_exists( 'wpbn_upgrade_url' ) ) {
-    function wpbn_upgrade_url(): string {
-        return 'https://www.wp-nota.com/pricing/';
+    /**
+     * Pricing page URL with UTM tags, so wp-nota.com analytics can tell which
+     * Pro prompt in the free plugin the visitor clicked.
+     *
+     * @param string $placement Where the link sits (sent as utm_content), e.g. 'gate-gdrive'.
+     */
+    function wpbn_upgrade_url( string $placement = '' ): string {
+        $args = array(
+            'utm_source'   => 'nota-backup-restore',
+            'utm_medium'   => 'plugin-free',
+            'utm_campaign' => 'upgrade',
+        );
+        if ( '' !== $placement ) {
+            $args['utm_content'] = sanitize_key( $placement );
+        }
+        return add_query_arg( $args, 'https://www.wp-nota.com/pricing/' );
     }
 }
 

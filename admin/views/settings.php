@@ -1,5 +1,4 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit;
-$wpbn_upgrade_url = wpbn_upgrade_url();
 WPBN_UI::sprite();
 ?>
 <div class="wrap wpbn-wrap">
@@ -70,37 +69,37 @@ WPBN_UI::header( array(
 
   <!-- AUTO BACKUPS TAB -->
   <div class="wpbn-tab-content active" id="tab-autobackup">
-   <?php wpbn_render_premium_gate( __( 'Automatic Backups', 'nota-backup-restore' ), __( 'Schedule daily, weekly or monthly backups that run automatically. Never forget to back up again.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'auto-backups.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Automatic Backups', 'nota-backup-restore' ), __( 'Schedule daily, weekly or monthly backups that run automatically. Never forget to back up again.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-schedule' ), 'auto-backups.png' ); ?>
   </div><!-- /tab-autobackup -->
 
   <!-- GOOGLE DRIVE TAB -->
   <div class="wpbn-tab-content" id="tab-gdrive">
-   <?php wpbn_render_premium_gate( __( 'Google Drive Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Google Drive after every backup. Connect multiple cloud destinations simultaneously.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'google-drive.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Google Drive Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Google Drive after every backup. Connect multiple cloud destinations simultaneously.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-gdrive' ), 'google-drive.png' ); ?>
   </div><!-- /tab-gdrive -->
 
   <!-- AMAZON S3 TAB -->
   <div class="wpbn-tab-content" id="tab-s3">
-   <?php wpbn_render_premium_gate( __( 'Amazon S3 Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Amazon S3. Any region, custom bucket and prefix.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'amazon-s3.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Amazon S3 Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Amazon S3. Any region, custom bucket and prefix.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-s3' ), 'amazon-s3.png' ); ?>
   </div><!-- /tab-s3 -->
 
   <!-- WASABI TAB -->
   <div class="wpbn-tab-content" id="tab-wasabi">
-   <?php wpbn_render_premium_gate( __( 'Wasabi Cloud Backup', 'nota-backup-restore' ), __( 'Upload backups to Wasabi S3-compatible storage. Low-cost, no egress fees.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'wasabi.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Wasabi Cloud Backup', 'nota-backup-restore' ), __( 'Upload backups to Wasabi S3-compatible storage. Low-cost, no egress fees.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-wasabi' ), 'wasabi.png' ); ?>
   </div><!-- /tab-wasabi -->
 
   <!-- DROPBOX TAB -->
   <div class="wpbn-tab-content" id="tab-dropbox">
-   <?php wpbn_render_premium_gate( __( 'Dropbox Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Dropbox. OAuth2 authorization, folder picker.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'dropbox.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Dropbox Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Dropbox. OAuth2 authorization, folder picker.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-dropbox' ), 'dropbox.png' ); ?>
   </div><!-- /tab-dropbox -->
 
   <!-- ONEDRIVE TAB -->
   <div class="wpbn-tab-content" id="tab-onedrive">
-   <?php wpbn_render_premium_gate( __( 'OneDrive Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Microsoft OneDrive. Personal and business accounts.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'onedrive.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'OneDrive Backup', 'nota-backup-restore' ), __( 'Automatically upload your backups to Microsoft OneDrive. Personal and business accounts.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-onedrive' ), 'onedrive.png' ); ?>
   </div><!-- /tab-onedrive -->
 
   <!-- FTP / SFTP TAB -->
   <div class="wpbn-tab-content" id="tab-ftp">
-   <?php wpbn_render_premium_gate( __( 'FTP / SFTP Backup', 'nota-backup-restore' ), __( 'Upload your backups to any FTP or SFTP server automatically.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'ftp-sftp.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'FTP / SFTP Backup', 'nota-backup-restore' ), __( 'Upload your backups to any FTP or SFTP server automatically.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-ftp' ), 'ftp-sftp.png' ); ?>
   </div><!-- /tab-ftp -->
 
   <!-- GENERAL TAB -->
@@ -193,7 +192,7 @@ WPBN_UI::header( array(
        </div>
        <div class="form-text"><?php
         /* translators: %s: upgrade URL */
-        printf( wp_kses( __( 'SQLite format is faster, creates smaller files, and supports incremental updates. Available in <a href="%s" target="_blank" rel="noopener">Pro</a>.', 'nota-backup-restore' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ), esc_url( $wpbn_upgrade_url ) );
+        printf( wp_kses( __( 'SQLite format is faster, creates smaller files, and supports incremental updates. Available in <a href="%s" target="_blank" rel="noopener">Pro</a>.', 'nota-backup-restore' ), array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) ) ), esc_url( wpbn_upgrade_url( 'settings-sqlite' ) ) );
        ?></div>
       </div>
      </div>
@@ -204,7 +203,7 @@ WPBN_UI::header( array(
 
   <!-- NOTIFICATIONS TAB -->
   <div class="wpbn-tab-content" id="tab-notify">
-   <?php wpbn_render_premium_gate( __( 'Email Notifications', 'nota-backup-restore' ), __( 'Get notified by email on backup success or failure. Includes error details for quick diagnosis.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'notifications.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Email Notifications', 'nota-backup-restore' ), __( 'Get notified by email on backup success or failure. Includes error details for quick diagnosis.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-notify' ), 'notifications.png' ); ?>
   </div><!-- /tab-notify -->
 
   <!-- EXCLUSIONS TAB -->
@@ -263,12 +262,12 @@ WPBN_UI::header( array(
 
   <!-- EMERGENCY RECOVERY TAB -->
   <div class="wpbn-tab-content" id="tab-emergency">
-   <?php wpbn_render_premium_gate( __( 'Emergency Recovery', 'nota-backup-restore' ), __( 'Access and restore your backups even when WordPress is completely broken — directly from your browser, no admin panel needed.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'emergency-recovery.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Emergency Recovery', 'nota-backup-restore' ), __( 'Access and restore your backups even when WordPress is completely broken — directly from your browser, no admin panel needed.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-recovery' ), 'emergency-recovery.png' ); ?>
   </div><!-- /tab-emergency -->
 
   <!-- STAGING TAB -->
   <div class="wpbn-tab-content" id="tab-staging">
-   <?php wpbn_render_premium_gate( __( 'Staging', 'nota-backup-restore' ), __( 'Create a full staging copy of your live site with one click. Test plugins, themes or major changes safely — then push to live when ready.', 'nota-backup-restore' ), $wpbn_upgrade_url, 'staging.png' ); ?>
+   <?php wpbn_render_premium_gate( __( 'Staging', 'nota-backup-restore' ), __( 'Create a full staging copy of your live site with one click. Test plugins, themes or major changes safely — then push to live when ready.', 'nota-backup-restore' ), wpbn_upgrade_url( 'gate-staging' ), 'staging.png' ); ?>
   </div><!-- /tab-staging -->
 
   <div class="mt-3 mb-4">

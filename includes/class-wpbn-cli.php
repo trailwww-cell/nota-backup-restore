@@ -524,7 +524,7 @@ class WPBN_CLI {
         WP_CLI::error(
             "In-dashboard restore requires Nota Backup & Restore Pro.\n" .
             "On the free version, run `wp nota installer <id>` to migrate using the standalone installer.\n" .
-            "Learn more: https://www.wp-nota.com/pricing"
+            "Learn more: " . wpbn_upgrade_url( 'cli-restore' )
         );
     }
 
